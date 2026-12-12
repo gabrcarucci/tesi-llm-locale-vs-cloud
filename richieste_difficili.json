@@ -1,0 +1,539 @@
+{
+ "versione": 2,
+ "nota": "Seconda serie di richieste, di difficoltà più elevata (paragrafo 6.7). Tutti i nomi di persone e aziende sono di fantasia.",
+ "richieste": [
+  {
+   "id": "CON-5",
+   "categoria": "conoscenza",
+   "richiesta": "Quale matematica italiana del Settecento dà il nome alla curva piana nota come «versiera»? Indica il cognome.",
+   "attesa": [
+    "agnesi"
+   ]
+  },
+  {
+   "id": "CON-6",
+   "categoria": "conoscenza",
+   "richiesta": "Qual è il numero di porta TCP predefinito del protocollo LDAP su TLS (LDAPS)?",
+   "attesa": [
+    "636"
+   ]
+  },
+  {
+   "id": "CON-7",
+   "categoria": "conoscenza",
+   "richiesta": "Quale ingegnere progettò presso la Olivetti la Programma 101, presentata nel 1965 e considerata uno dei primi personal computer? Indica il cognome.",
+   "attesa": [
+    "perotto"
+   ]
+  },
+  {
+   "id": "CON-8",
+   "categoria": "conoscenza",
+   "richiesta": "Qual è il numero della RFC del 1999 che ha definito il protocollo HTTP/1.1, poi sostituita dalle RFC 7230-7235?",
+   "attesa": [
+    "2616"
+   ]
+  },
+  {
+   "id": "RGN-5",
+   "categoria": "ragionamento",
+   "richiesta": "Quanti numeri interi compresi tra 1 e 1000 (estremi inclusi) sono divisibili per 3 oppure per 5, ma non sono divisibili per 7?",
+   "attesa": [
+    "401"
+   ]
+  },
+  {
+   "id": "RGN-6",
+   "categoria": "ragionamento",
+   "richiesta": "In quanti modi diversi si possono disporre in fila le lettere della parola ANAGRAMMA, contando una sola volta le disposizioni che risultano identiche?",
+   "attesa": [
+    "7560"
+   ]
+  },
+  {
+   "id": "RGN-7",
+   "categoria": "ragionamento",
+   "richiesta": "Qual è il più piccolo numero intero positivo che, diviso per 3, per 4, per 5 e per 6, dà sempre resto 2 ed è divisibile per 7?",
+   "attesa": [
+    "182"
+   ]
+  },
+  {
+   "id": "RGN-8",
+   "categoria": "ragionamento",
+   "richiesta": "Su un'isola ogni abitante è un cavaliere, che dice sempre il vero, oppure un furfante, che mente sempre. Incontri tre abitanti, A, B e C. A dice: «Tra noi tre c'è esattamente un cavaliere». B dice: «A è un furfante». C dice: «B e io siamo dello stesso tipo». Quanti cavalieri ci sono tra A, B e C?",
+   "attesa": [
+    "2"
+   ]
+  },
+  {
+   "id": "CLA-5",
+   "categoria": "classificazione",
+   "compito": "Classifica il sentimento complessivo della seguente recensione.",
+   "testo": "Fantastico: è il terzo caricabatterie che compro da voi in due mesi e anche questo ha smesso di funzionare dopo una settimana. Davvero un prodotto fatto per durare, complimenti vivissimi al vostro controllo qualità. Non vedo l'ora di ordinarne un quarto.",
+   "etichette": [
+    "positivo",
+    "negativo",
+    "neutro"
+   ],
+   "attesa": "negativo"
+  },
+  {
+   "id": "CLA-6",
+   "categoria": "classificazione",
+   "compito": "Indica il reparto a cui deve essere inoltrato il seguente messaggio di un cliente.",
+   "testo": "Buongiorno, da ieri non riesco più a scaricare le fatture dall'area clienti del vostro portale: quando clicco su «Scarica PDF» la pagina resta bianca e dopo qualche secondo compare «Errore 500». Ho provato con due browser diversi e anche da un altro computer. Gli importi delle fatture sono corretti e non ho nulla da contestare sui pagamenti: mi serve solo poterle scaricare per inviarle al commercialista. Grazie, Luca Benedetti.",
+   "etichette": [
+    "fatturazione",
+    "supporto_tecnico",
+    "commerciale",
+    "spedizioni"
+   ],
+   "attesa": "supporto_tecnico"
+  },
+  {
+   "id": "CLA-7",
+   "categoria": "classificazione",
+   "compito": "Assegna una priorità alla seguente segnalazione applicando queste regole: alta se un servizio è bloccato per più utenti e non esiste un'alternativa; media se un servizio è degradato oppure esiste un'alternativa temporanea; bassa se si tratta di una richiesta di informazioni o di un difetto estetico che non impedisce il lavoro.",
+   "testo": "URGENTISSIMO!!! Nel nuovo portale aziendale il logo in alto a sinistra appare sgranato e i colori del menu non corrispondono a quelli del nostro manuale di immagine coordinata. Per il resto il portale funziona regolarmente e tutti i colleghi lo stanno usando senza problemi, ma la direzione vuole che sia sistemato al più presto.",
+   "etichette": [
+    "bassa",
+    "media",
+    "alta"
+   ],
+   "attesa": "bassa"
+  },
+  {
+   "id": "CLA-8",
+   "categoria": "classificazione",
+   "compito": "Identifica l'intento principale del seguente messaggio.",
+   "testo": "Buongiorno, il nostro contratto di assistenza scade il 31 dicembre. Prima di decidere se dare disdetta o rinnovare vorrei capire due cose: entro quale data andrebbe inviata l'eventuale disdetta e se sono previste penali in caso di recesso anticipato. Per ora non vogliamo disdire nulla, ci serve solo sapere come funziona. Grazie.",
+   "etichette": [
+    "richiesta_preventivo",
+    "richiesta_informazioni",
+    "reclamo",
+    "disdetta"
+   ],
+   "attesa": "richiesta_informazioni"
+  },
+  {
+   "id": "EST-5",
+   "categoria": "estrazione",
+   "compito": "Estrai dal seguente messaggio i dati della prenotazione. Tieni conto delle modifiche indicate nel testo: alcuni valori vanno ricavati o calcolati.",
+   "testo": "Buongiorno,\ncome anticipato al telefono vorremmo prenotare la vostra sala riunioni grande per il workshop aziendale di Officine Brenta S.r.l. La data che vi avevo indicato, giovedì 15 ottobre 2026, purtroppo non va più bene: spostiamo tutto al giovedì successivo, stesso orario (dalle 9:30 alle 17:00).\nGli iscritti finora sono 18, ma se ne aggiungeranno altri 6 dal reparto commerciale; una persona del gruppo iniziale ha però già comunicato che non potrà partecipare.\nAvremo bisogno del pranzo a buffet per tutti i partecipanti, mentre non ci serve il servizio di videoproiezione perché porteremo il nostro proiettore.\nIl preventivo che ci avete inviato (n. PV-2026-311) indica un totale di 2.400 euro IVA inclusa; come da vostre condizioni verseremo un acconto del 30% entro dieci giorni dalla conferma.\nReferente: ing. Chiara Dal Molin, tel. 049 8812 450.",
+   "campi": {
+    "azienda": {
+     "tipo": "string",
+     "descrizione": "ragione sociale dell'azienda che prenota"
+    },
+    "data_evento": {
+     "tipo": "date",
+     "descrizione": "data definitiva dell'evento in formato AAAA-MM-GG"
+    },
+    "numero_partecipanti": {
+     "tipo": "integer",
+     "descrizione": "numero definitivo di partecipanti"
+    },
+    "pranzo": {
+     "tipo": "boolean",
+     "descrizione": "se è richiesto il pranzo"
+    },
+    "videoproiezione": {
+     "tipo": "boolean",
+     "descrizione": "se è richiesto il servizio di videoproiezione"
+    },
+    "numero_preventivo": {
+     "tipo": "string",
+     "descrizione": "identificativo del preventivo"
+    },
+    "acconto": {
+     "tipo": "number",
+     "descrizione": "importo dell'acconto in euro, come numero"
+    },
+    "referente": {
+     "tipo": "string",
+     "descrizione": "nome e cognome del referente, senza titoli"
+    },
+    "telefono": {
+     "tipo": "string",
+     "descrizione": "numero di telefono del referente"
+    }
+   },
+   "attesa": {
+    "azienda": "Officine Brenta S.r.l.",
+    "data_evento": "2026-10-22",
+    "numero_partecipanti": 23,
+    "pranzo": true,
+    "videoproiezione": false,
+    "numero_preventivo": "PV-2026-311",
+    "acconto": 720.0,
+    "referente": "Chiara Dal Molin",
+    "telefono": "0498812450"
+   }
+  },
+  {
+   "id": "EST-6",
+   "categoria": "estrazione",
+   "compito": "Estrai dalla seguente fattura i dati richiesti. Gli importi complessivi e la scadenza non sono scritti esplicitamente e vanno calcolati.",
+   "testo": "TERMOCUCINE VENETE S.R.L. – Via dell'Industria 7, 31100 Treviso\n\nFATTURA N. 2026/A/0093 – data 15/04/2026\n\nCliente: Ristorante Al Vecchio Mulino, Castelfranco Veneto (TV)\n\nRighe:\n1) Abbattitore di temperatura AB-10 – q.tà 1 – prezzo unitario € 3.200,00\n2) Contenitori GN 1/1 in acciaio inox – q.tà 12 – prezzo unitario € 18,50\n3) Installazione e collaudo – a corpo € 250,00\n\nSconto incondizionato del 5% applicato al solo materiale (righe 1 e 2).\nIVA 22% sull'imponibile complessivo.\nPagamento: bonifico bancario a 60 giorni data fattura.",
+   "campi": {
+    "numero_fattura": {
+     "tipo": "string",
+     "descrizione": "numero della fattura"
+    },
+    "data_fattura": {
+     "tipo": "date",
+     "descrizione": "data della fattura in formato AAAA-MM-GG"
+    },
+    "cliente": {
+     "tipo": "string",
+     "descrizione": "denominazione del cliente, senza indirizzo"
+    },
+    "imponibile": {
+     "tipo": "number",
+     "descrizione": "imponibile complessivo dopo lo sconto, in euro, come numero"
+    },
+    "iva": {
+     "tipo": "number",
+     "descrizione": "importo dell'IVA in euro, come numero"
+    },
+    "totale": {
+     "tipo": "number",
+     "descrizione": "totale da pagare in euro, come numero"
+    },
+    "data_scadenza": {
+     "tipo": "date",
+     "descrizione": "data di scadenza del pagamento in formato AAAA-MM-GG"
+    }
+   },
+   "attesa": {
+    "numero_fattura": "2026/A/0093",
+    "data_fattura": "2026-04-15",
+    "cliente": "Ristorante Al Vecchio Mulino",
+    "imponibile": 3500.9,
+    "iva": 770.2,
+    "totale": 4271.1,
+    "data_scadenza": "2026-06-14"
+   }
+  },
+  {
+   "id": "EST-7",
+   "categoria": "estrazione",
+   "compito": "Estrai dalla seguente richiesta di reso i dati richiesti. Alcuni valori vanno ricavati o calcolati.",
+   "testo": "Oggetto: richiesta di reso – ordine n. 77-4410\n\nBuongiorno, vi scrivo il 3 novembre 2026. Il 27 ottobre mi è stato consegnato l'ordine in oggetto, che comprendeva tre articoli: una stampante laser, che funziona benissimo e che tengo, una confezione da cinque cartucce di toner e un cavo USB. Il cavo è arrivato con il connettore spezzato; quanto al toner, due delle cinque cartucce sono di un modello non compatibile con la mia stampante, mentre le altre tre vanno bene.\nVorrei restituire il cavo e le sole cartucce non compatibili, ottenendo il rimborso dell'importo e non un buono da spendere sul vostro sito. Le vostre condizioni indicano che il diritto di recesso può essere esercitato entro 14 giorni dalla consegna.\nCordiali saluti,\nMatteo Ferrandi",
+   "campi": {
+    "numero_ordine": {
+     "tipo": "string",
+     "descrizione": "numero dell'ordine"
+    },
+    "cliente": {
+     "tipo": "string",
+     "descrizione": "nome e cognome del cliente"
+    },
+    "data_consegna": {
+     "tipo": "date",
+     "descrizione": "data di consegna dell'ordine in formato AAAA-MM-GG"
+    },
+    "pezzi_da_restituire": {
+     "tipo": "integer",
+     "descrizione": "numero totale di pezzi da restituire"
+    },
+    "tipo_richiesta": {
+     "tipo": "enum",
+     "valori": [
+      "rimborso",
+      "sostituzione",
+      "buono"
+     ],
+     "descrizione": "che cosa chiede il cliente in cambio del reso"
+    },
+    "ultimo_giorno_recesso": {
+     "tipo": "date",
+     "descrizione": "ultimo giorno utile per esercitare il recesso, in formato AAAA-MM-GG"
+    },
+    "entro_i_termini": {
+     "tipo": "boolean",
+     "descrizione": "se la richiesta è stata inviata entro il termine di recesso"
+    }
+   },
+   "attesa": {
+    "numero_ordine": "77-4410",
+    "cliente": "Matteo Ferrandi",
+    "data_consegna": "2026-10-27",
+    "pezzi_da_restituire": 3,
+    "tipo_richiesta": "rimborso",
+    "ultimo_giorno_recesso": "2026-11-10",
+    "entro_i_termini": true
+   }
+  },
+  {
+   "id": "EST-8",
+   "categoria": "estrazione",
+   "compito": "Estrai dal seguente estratto di contratto i dati richiesti. Alcuni valori non sono scritti esplicitamente e vanno calcolati.",
+   "testo": "CONTRATTO DI MANUTENZIONE N. CM-2026-58\ntra Idrotermica Lagunare S.r.l. (di seguito «fornitore») e il Comune di Mirano (di seguito «committente»).\nArt. 1 – Durata. Il servizio decorre dal 1° settembre 2026 e ha una durata di diciotto mesi; il contratto cessa alla scadenza senza necessità di disdetta.\nArt. 2 – Corrispettivo. Il corrispettivo complessivo è di euro 45.000,00 oltre IVA, da corrispondersi in rate trimestrali posticipate di pari importo.\nArt. 3 – Penali. Per ogni giorno di ritardo negli interventi urgenti si applica una penale pari all'uno per mille del corrispettivo complessivo, fino a un massimo del 10% dello stesso.",
+   "campi": {
+    "numero_contratto": {
+     "tipo": "string",
+     "descrizione": "identificativo del contratto"
+    },
+    "fornitore": {
+     "tipo": "string",
+     "descrizione": "ragione sociale del fornitore"
+    },
+    "committente": {
+     "tipo": "string",
+     "descrizione": "denominazione del committente"
+    },
+    "data_inizio": {
+     "tipo": "date",
+     "descrizione": "data di decorrenza in formato AAAA-MM-GG"
+    },
+    "data_fine": {
+     "tipo": "date",
+     "descrizione": "ultimo giorno di validità del contratto in formato AAAA-MM-GG"
+    },
+    "numero_rate": {
+     "tipo": "integer",
+     "descrizione": "numero complessivo delle rate"
+    },
+    "importo_rata": {
+     "tipo": "number",
+     "descrizione": "importo di ciascuna rata in euro, IVA esclusa, come numero"
+    },
+    "penale_giornaliera": {
+     "tipo": "number",
+     "descrizione": "importo della penale per ogni giorno di ritardo in euro, come numero"
+    },
+    "penale_massima": {
+     "tipo": "number",
+     "descrizione": "importo massimo complessivo delle penali in euro, come numero"
+    }
+   },
+   "attesa": {
+    "numero_contratto": "CM-2026-58",
+    "fornitore": "Idrotermica Lagunare S.r.l.",
+    "committente": "Comune di Mirano",
+    "data_inizio": "2026-09-01",
+    "data_fine": "2028-02-29",
+    "numero_rate": 6,
+    "importo_rata": 7500.0,
+    "penale_giornaliera": 45.0,
+    "penale_massima": 4500.0
+   }
+  },
+  {
+   "id": "COD-5",
+   "categoria": "codice",
+   "richiesta": "Scrivi una funzione Python `valuta_espressione(espr: str) -> float` che calcoli il valore di un'espressione aritmetica contenente numeri (interi o decimali con il punto), gli operatori +, -, *, / e ^ (elevamento a potenza), le parentesi tonde e il meno unario, con eventuali spazi. Valgono le precedenze usuali; l'elevamento a potenza ha precedenza sul meno unario ed è associativo a destra, quindi -2 ^ 2 vale -4 e 2 ^ 3 ^ 2 vale 512. Il meno unario può comparire anche dopo un operatore, come in 2 * -3. Non usare eval, exec o librerie esterne.",
+   "test": {
+    "tipo": "python",
+    "funzione": "valuta_espressione",
+    "casi": [
+     [
+      [
+       "1 + 2 * 3"
+      ],
+      7.0
+     ],
+     [
+      [
+       "(1 + 2) * 3"
+      ],
+      9.0
+     ],
+     [
+      [
+       "2 ^ 3 ^ 2"
+      ],
+      512.0
+     ],
+     [
+      [
+       "-2 ^ 2"
+      ],
+      -4.0
+     ],
+     [
+      [
+       "10 / 4"
+      ],
+      2.5
+     ],
+     [
+      [
+       "-(3 - 5) * 2"
+      ],
+      4.0
+     ],
+     [
+      [
+       "2 * -3"
+      ],
+      -6.0
+     ],
+     [
+      [
+       "7 - 2 - 1"
+      ],
+      4.0
+     ],
+     [
+      [
+       "8 / 2 / 2"
+      ],
+      2.0
+     ],
+     [
+      [
+       "3 + 4 * 2 / (1 - 5) ^ 2"
+      ],
+      3.5
+     ]
+    ]
+   }
+  },
+  {
+   "id": "COD-6",
+   "categoria": "codice",
+   "richiesta": "Scrivi una funzione Python `giorni_lavorativi(inizio: str, fine: str, festivi: list[str]) -> int` che restituisca il numero di giorni lavorativi (dal lunedì al venerdì) compresi tra le date `inizio` e `fine`, estremi inclusi, escludendo le date presenti in `festivi`. Tutte le date sono stringhe nel formato AAAA-MM-GG. Se `inizio` è successiva a `fine` la funzione restituisce 0. Un festivo che cade di sabato o di domenica non deve essere sottratto due volte.",
+   "test": {
+    "tipo": "python",
+    "funzione": "giorni_lavorativi",
+    "casi": [
+     [
+      [
+       "2026-04-01",
+       "2026-04-30",
+       [
+        "2026-04-06",
+        "2026-04-25"
+       ]
+      ],
+      21
+     ],
+     [
+      [
+       "2026-12-24",
+       "2027-01-06",
+       [
+        "2026-12-25",
+        "2026-12-26",
+        "2027-01-01",
+        "2027-01-06"
+       ]
+      ],
+      7
+     ],
+     [
+      [
+       "2026-05-02",
+       "2026-05-03",
+       []
+      ],
+      0
+     ],
+     [
+      [
+       "2026-05-04",
+       "2026-05-04",
+       []
+      ],
+      1
+     ],
+     [
+      [
+       "2026-05-10",
+       "2026-05-01",
+       []
+      ],
+      0
+     ],
+     [
+      [
+       "2026-02-23",
+       "2026-03-06",
+       [
+        "2026-03-01"
+       ]
+      ],
+      10
+     ]
+    ]
+   }
+  },
+  {
+   "id": "COD-7",
+   "categoria": "codice",
+   "richiesta": "Scrivi una funzione Python `iban_valido(iban: str) -> bool` che verifichi un codice IBAN con l'algoritmo di controllo modulo 97 previsto dalla norma ISO 13616. La funzione deve ignorare gli spazi e la differenza tra maiuscole e minuscole e restituire False se, tolti gli spazi, la stringa non è lunga tra 15 e 34 caratteri, contiene caratteri non alfanumerici o non inizia con due lettere seguite da due cifre. Non è richiesto il controllo della lunghezza specifica di ciascun paese.",
+   "test": {
+    "tipo": "python",
+    "funzione": "iban_valido",
+    "casi": [
+     [
+      [
+       "IT60 X054 2811 1010 0000 0123 456"
+      ],
+      true
+     ],
+     [
+      [
+       "GB82 WEST 1234 5698 7654 32"
+      ],
+      true
+     ],
+     [
+      [
+       "it60x0542811101000000123456"
+      ],
+      true
+     ],
+     [
+      [
+       "IT60 X054 2811 1010 0000 0123 457"
+      ],
+      false
+     ],
+     [
+      [
+       "GB82 WEST 1234"
+      ],
+      false
+     ],
+     [
+      [
+       "DE89 3704 0044 0532 0130 00"
+      ],
+      true
+     ],
+     [
+      [
+       "DE89 3704 0044 0532 0130 01"
+      ],
+      false
+     ],
+     [
+      [
+       "IT60 X054 2811 1010 0000 0123 45!"
+      ],
+      false
+     ]
+    ]
+   }
+  },
+  {
+   "id": "COD-8",
+   "categoria": "codice",
+   "richiesta": "Considera due tabelle SQL: clienti(id, nome, citta) e ordini(id, cliente_id, data, importo), dove data è una stringa nel formato AAAA-MM-GG. Scrivi un'interrogazione SQL, eseguibile con SQLite, che restituisca per ciascuna città il cliente che nel 2025 ha speso di più, cioè con la somma più alta degli importi dei suoi ordini del 2025. In caso di parità va scelto il cliente con il nome alfabeticamente minore; le città nelle quali nessun cliente ha ordini nel 2025 non devono comparire. Le colonne del risultato devono essere citta, nome e totale, e il risultato va ordinato per città in ordine alfabetico.",
+   "test": {
+    "tipo": "sql",
+    "dati": "\nCREATE TABLE clienti (id INTEGER PRIMARY KEY, nome TEXT, citta TEXT);\nCREATE TABLE ordini (id INTEGER PRIMARY KEY, cliente_id INTEGER, data TEXT, importo REAL);\nINSERT INTO clienti VALUES (1,'Rossi','Milano'),(2,'Bianchi','Roma'),(3,'Verdi','Milano'),(4,'Neri','Torino'),\n  (5,'Gialli','Roma'),(6,'Blu','Napoli'),(7,'Azzurri','Milano'),(8,'Rosa','Torino');\nINSERT INTO ordini VALUES\n  (1,1,'2025-01-10',600),(2,1,'2025-09-02',400),(3,3,'2025-03-02',1000),(4,7,'2024-12-31',5000),\n  (5,2,'2025-06-15',700),(6,5,'2025-07-01',300),(7,5,'2025-08-01',400),(8,2,'2026-01-03',2000),\n  (9,4,'2025-02-20',150),(10,8,'2025-11-30',90),(11,8,'2025-12-01',60),(12,6,'2024-05-05',999),\n  (13,7,'2025-04-04',200);\n",
+    "riferimento": "\nWITH t AS (SELECT c.citta, c.nome, SUM(o.importo) AS totale FROM clienti c JOIN ordini o ON o.cliente_id = c.id\n           WHERE o.data BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY c.id),\nr AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY citta ORDER BY totale DESC, nome ASC) AS n FROM t)\nSELECT citta, nome, totale FROM r WHERE n = 1 ORDER BY citta\n",
+    "colonne": [
+     "citta",
+     "nome",
+     "totale"
+    ]
+   }
+  }
+ ]
+}

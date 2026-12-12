@@ -1,0 +1,162 @@
+{
+ "R001": {
+  "configurazione": "Locale diretto",
+  "id": "RIA-3",
+  "ripetizione": 3
+ },
+ "R002": {
+  "configurazione": "Locale diretto",
+  "id": "RIA-3",
+  "ripetizione": 1
+ },
+ "R003": {
+  "configurazione": "Locale diretto",
+  "id": "RIA-4",
+  "ripetizione": 3
+ },
+ "R004": {
+  "configurazione": "Cloud diretto",
+  "id": "RIA-3",
+  "ripetizione": 1
+ },
+ "R005": {
+  "configurazione": "Cloud diretto",
+  "id": "COD-3",
+  "ripetizione": 1
+ },
+ "R006": {
+  "configurazione": "Locale diretto",
+  "id": "RIA-1",
+  "ripetizione": 3
+ },
+ "R007": {
+  "configurazione": "Locale diretto",
+  "id": "RIA-2",
+  "ripetizione": 3
+ },
+ "R008": {
+  "configurazione": "Locale diretto",
+  "id": "COD-4",
+  "ripetizione": 3
+ },
+ "R009": {
+  "configurazione": "Cloud diretto",
+  "id": "RIA-4",
+  "ripetizione": 1
+ },
+ "R010": {
+  "configurazione": "Cloud diretto",
+  "id": "COD-1",
+  "ripetizione": 1
+ },
+ "R011": {
+  "configurazione": "Locale diretto",
+  "id": "COD-1",
+  "ripetizione": 1
+ },
+ "R012": {
+  "configurazione": "Locale diretto",
+  "id": "RIA-2",
+  "ripetizione": 2
+ },
+ "R013": {
+  "configurazione": "Locale diretto",
+  "id": "COD-4",
+  "ripetizione": 1
+ },
+ "R014": {
+  "configurazione": "Locale diretto",
+  "id": "RIA-1",
+  "ripetizione": 2
+ },
+ "R015": {
+  "configurazione": "Locale diretto",
+  "id": "RIA-4",
+  "ripetizione": 1
+ },
+ "R016": {
+  "configurazione": "Locale diretto",
+  "id": "RIA-1",
+  "ripetizione": 1
+ },
+ "R017": {
+  "configurazione": "Cloud diretto",
+  "id": "RIA-2",
+  "ripetizione": 1
+ },
+ "R018": {
+  "configurazione": "Locale diretto",
+  "id": "COD-1",
+  "ripetizione": 3
+ },
+ "R019": {
+  "configurazione": "Locale diretto",
+  "id": "COD-2",
+  "ripetizione": 1
+ },
+ "R020": {
+  "configurazione": "Locale diretto",
+  "id": "COD-4",
+  "ripetizione": 2
+ },
+ "R021": {
+  "configurazione": "Locale diretto",
+  "id": "COD-3",
+  "ripetizione": 1
+ },
+ "R022": {
+  "configurazione": "Locale diretto",
+  "id": "COD-1",
+  "ripetizione": 2
+ },
+ "R023": {
+  "configurazione": "Locale diretto",
+  "id": "COD-2",
+  "ripetizione": 3
+ },
+ "R024": {
+  "configurazione": "Cloud diretto",
+  "id": "RIA-1",
+  "ripetizione": 1
+ },
+ "R025": {
+  "configurazione": "Locale diretto",
+  "id": "COD-3",
+  "ripetizione": 2
+ },
+ "R026": {
+  "configurazione": "Cloud diretto",
+  "id": "COD-4",
+  "ripetizione": 1
+ },
+ "R027": {
+  "configurazione": "Locale diretto",
+  "id": "RIA-2",
+  "ripetizione": 1
+ },
+ "R028": {
+  "configurazione": "Locale diretto",
+  "id": "COD-3",
+  "ripetizione": 3
+ },
+ "R029": {
+  "configurazione": "Cloud diretto",
+  "id": "COD-2",
+  "ripetizione": 1
+ },
+ "R030": {
+  "configurazione": "Locale diretto",
+  "id": "COD-2",
+  "ripetizione": 2
+ },
+ "R031": {
+  "configurazione": "Locale diretto",
+  "id": "RIA-4",
+  "ripetizione": 2
+ },
+ "R032": {
+  "configurazione": "Locale diretto",
+  "id": "RIA-3",
+  "ripetizione": 2
+ }
+}

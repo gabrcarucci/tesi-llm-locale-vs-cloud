@@ -1,0 +1,400 @@
+codice,categoria,richiesta,compito,testo_originale,criteri,test_automatici,risposta,punteggio
+R001,riassunto,RIA-3,"Riassumi il seguente testo in una sola frase, comprensibile a un lettore senza competenze tecniche.","La Retrieval-Augmented Generation (RAG) è un'architettura che combina un modello linguistico con un sistema di ricerca documentale. Quando l'utente pone una domanda, il sistema non si affida soltanto alle conoscenze apprese dal modello durante l'addestramento, che possono essere incomplete, superate o prive delle informazioni interne di un'organizzazione. Prima di generare la risposta, un componente di recupero cerca in una base documentale i passaggi più pertinenti alla domanda, tipicamente confrontando rappresentazioni vettoriali dei testi, e li inserisce nel prompt insieme alla domanda stessa. Il modello elabora quindi la risposta basandosi sui documenti forniti, che possono anche essere citati come fonte. In questo modo è possibile aggiornare le conoscenze del sistema semplicemente aggiungendo documenti, senza riaddestrare il modello, e si riduce il rischio che il modello inventi informazioni.","Una sola frase, senza gergo tecnico non spiegato; deve trasmettere l'idea che il sistema cerca prima nei documenti le informazioni utili e poi risponde basandosi su di esse.",,"La tecnologia RAG migliora le risposte dell'intelligenza artificiale attingendo informazioni aggiornate da documenti specifici prima di rispondere, riducendo così il rischio di errori o invenzioni.",
+R002,riassunto,RIA-3,"Riassumi il seguente testo in una sola frase, comprensibile a un lettore senza competenze tecniche.","La Retrieval-Augmented Generation (RAG) è un'architettura che combina un modello linguistico con un sistema di ricerca documentale. Quando l'utente pone una domanda, il sistema non si affida soltanto alle conoscenze apprese dal modello durante l'addestramento, che possono essere incomplete, superate o prive delle informazioni interne di un'organizzazione. Prima di generare la risposta, un componente di recupero cerca in una base documentale i passaggi più pertinenti alla domanda, tipicamente confrontando rappresentazioni vettoriali dei testi, e li inserisce nel prompt insieme alla domanda stessa. Il modello elabora quindi la risposta basandosi sui documenti forniti, che possono anche essere citati come fonte. In questo modo è possibile aggiornare le conoscenze del sistema semplicemente aggiungendo documenti, senza riaddestrare il modello, e si riduce il rischio che il modello inventi informazioni.","Una sola frase, senza gergo tecnico non spiegato; deve trasmettere l'idea che il sistema cerca prima nei documenti le informazioni utili e poi risponde basandosi su di esse.",,"La tecnologia RAG migliora le risposte dell'intelligenza artificiale cercando informazioni aggiornate e affidabili in una banca dati prima di rispondere, riducendo così il rischio di errori o invenzioni.",
+R003,riassunto,RIA-4,"Riassumi la seguente lettera di reclamo in poche righe, mettendo in evidenza in modo esplicito le richieste che il cliente rivolge al fornitore.","Spett.le Ufficio Forniture di Arredi Moderni S.r.l.,
+faccio seguito all'ordine n. 4471 del 2 ottobre, relativo alla fornitura di 12 sedie ergonomiche e 6 scrivanie per il nostro nuovo ufficio di Rimini. La consegna, prevista per il 20 ottobre, è avvenuta soltanto il 6 novembre, senza alcun preavviso, costringendo il nostro personale a lavorare per oltre due settimane con arredi provvisori. Al momento del montaggio abbiamo inoltre riscontrato che tre sedie presentano il meccanismo di regolazione dell'altezza difettoso e che una scrivania ha il piano graffiato in più punti.
+Vi chiediamo pertanto di provvedere alla sostituzione delle tre sedie e della scrivania danneggiate entro quindici giorni dal ricevimento della presente, con ritiro dei pezzi difettosi a vostro carico. In considerazione del ritardo nella consegna, chiediamo inoltre l'applicazione della penale del 5% sull'importo dell'ordine prevista dall'art. 7 delle condizioni di fornitura.
+In attesa di un vostro cortese riscontro, porgiamo distinti saluti.
+Roberta Sanna – Ufficio Acquisti, Adriatica Consulting S.r.l.","Sintetico; deve indicare il ritardo e i difetti e riportare in modo esplicito le richieste: sostituzione di 3 sedie e 1 scrivania entro 15 giorni con ritiro a carico del fornitore, applicazione della penale del 5%.",,"La cliente Roberta Sanna segnala il ritardo nella consegna degli arredi e i difetti riscontrati su tre sedie e una scrivania. Le richieste esplicite al fornitore sono:
+
+1.  La **sostituzione** dei tre prodotti difettosi entro 15 giorni, con ritiro a carico del fornitore.
+2.  L'applicazione della **penale del 5%** sull'importo totale dell'ordine per il ritardo nella consegna.",
+R004,riassunto,RIA-3,"Riassumi il seguente testo in una sola frase, comprensibile a un lettore senza competenze tecniche.","La Retrieval-Augmented Generation (RAG) è un'architettura che combina un modello linguistico con un sistema di ricerca documentale. Quando l'utente pone una domanda, il sistema non si affida soltanto alle conoscenze apprese dal modello durante l'addestramento, che possono essere incomplete, superate o prive delle informazioni interne di un'organizzazione. Prima di generare la risposta, un componente di recupero cerca in una base documentale i passaggi più pertinenti alla domanda, tipicamente confrontando rappresentazioni vettoriali dei testi, e li inserisce nel prompt insieme alla domanda stessa. Il modello elabora quindi la risposta basandosi sui documenti forniti, che possono anche essere citati come fonte. In questo modo è possibile aggiornare le conoscenze del sistema semplicemente aggiungendo documenti, senza riaddestrare il modello, e si riduce il rischio che il modello inventi informazioni.","Una sola frase, senza gergo tecnico non spiegato; deve trasmettere l'idea che il sistema cerca prima nei documenti le informazioni utili e poi risponde basandosi su di esse.",,"La RAG è un sistema in cui un'intelligenza artificiale, prima di rispondere a una domanda, cerca le informazioni utili in un archivio di documenti e si basa su quelli per formulare la risposta, così da essere più aggiornata, poter indicare le fonti e inventare meno cose.",
+R005,codice,COD-3,"Considera due tabelle SQL: clienti(id, nome, citta) e ordini(id, cliente_id, data, importo), dove data è una stringa nel formato AAAA-MM-GG. Scrivi un'interrogazione SQL che restituisca, per ciascuna città, il numero di ordini e l'importo totale degli ordini effettuati nel 2025, mostrando solo le città con un importo totale superiore a 1000 e ordinando il risultato per importo totale decrescente. Le colonne del risultato devono essere: citta, numero_ordini, totale.",,Correttezza funzionale e aderenza alla richiesta,3/3 superati,"```sql
+SELECT
+    c.citta,
+    COUNT(o.id)    AS numero_ordini,
+    SUM(o.importo) AS totale
+FROM clienti AS c
+JOIN ordini AS o
+    ON o.cliente_id = c.id
+WHERE o.data >= '2025-01-01'
+  AND o.data <= '2025-12-31'
+GROUP BY c.citta
+HAVING SUM(o.importo) > 1000
+ORDER BY totale DESC;
+```
+
+Poiché la data è una stringa nel formato AAAA-MM-GG, il confronto lessicografico coincide con quello cronologico, quindi il filtro sul 2025 funziona con un semplice intervallo tra '2025-01-01' e '2025-12-31' (equivalente a `o.data LIKE '2025-%'`). Il filtro sulle righe va nel `WHERE`, mentre la condizione sul totale aggregato va nell'`HAVING`.",
+R006,riassunto,RIA-1,Riassumi il seguente testo in non più di due frasi.,"La quantizzazione è una tecnica che riduce la precisione numerica con cui sono memorizzati i pesi di una rete neurale. Durante l'addestramento i pesi di un modello linguistico sono normalmente rappresentati con numeri a virgola mobile a 16 o 32 bit; per l'esecuzione, tuttavia, è possibile convertirli in formati a 8 o a 4 bit. Il vantaggio principale è la riduzione della memoria necessaria: un modello quantizzato a 4 bit occupa circa un quarto dello spazio richiesto dalla versione a 16 bit, e può quindi essere eseguito su hardware molto più modesto. Poiché la velocità di generazione dipende in larga misura dalla quantità di dati che deve essere letta dalla memoria a ogni passo, la quantizzazione rende anche le risposte più rapide. Il prezzo da pagare è un errore di approssimazione che può ridurre la qualità delle risposte: l'esperienza indica che il degrado è modesto fino a circa 4 bit per peso, mentre diventa evidente con precisioni inferiori. Per questo motivo le versioni a 4 e 5 bit sono considerate un buon compromesso per l'uso su computer personali.","Al massimo due frasi; deve citare la riduzione di precisione dei pesi, il risparmio di memoria e/o velocità e il possibile degrado di qualità (contenuto fino a circa 4 bit).",,"La quantizzazione riduce la precisione numerica dei pesi delle reti neurali, permettendo di risparmiare memoria e accelerare l'esecuzione su hardware modesto. Sebbene comporti un lieve calo di qualità, le versioni a 4 o 5 bit offrono un ottimo compromesso per l'uso su computer personali.",
+R007,riassunto,RIA-2,"Riassumi il seguente verbale di riunione in esattamente tre punti elenco, indicando per ciascuno la decisione presa e il responsabile.","Verbale della riunione del 18 settembre 2026 – Progetto nuovo portale clienti.
+Presenti: Giulia Conti (project manager), Marco Esposito (sviluppo), Sara Lombardi (marketing), Andrea Fabbri (sistemi).
+La riunione si apre con l'aggiornamento di Marco sullo stato dello sviluppo: il modulo di registrazione è completo, mentre l'area documenti accumula circa due settimane di ritardo a causa di modifiche richieste dall'ufficio legale. Dopo una breve discussione si decide di spostare il rilascio del portale dal 1° al 15 novembre; Giulia si occuperà di comunicare la nuova data alla direzione entro venerdì.
+Sara presenta due proposte grafiche per la pagina iniziale. Il gruppo sceglie la seconda, più sobria, e Sara si impegna a consegnare le versioni definitive entro il 30 settembre.
+Andrea segnala che i server di test sono vicini alla saturazione. Si discute se acquistare nuovo hardware o passare a un servizio cloud; per il momento si decide di attivare un'istanza cloud temporanea per le sole attività di test, e Andrea preparerà una stima dei costi da presentare alla prossima riunione.
+La riunione si chiude alle 11:40.","Esattamente tre punti; decisioni: rilascio spostato al 15 novembre (Giulia comunica alla direzione), scelta della seconda proposta grafica (Sara, definitive entro 30 settembre), istanza cloud temporanea per i test (Andrea, stima dei costi).",,"Ecco il riassunto del verbale in tre punti:
+
+*   **Decisione:** Spostamento della data di rilascio del portale dal 1° al 15 novembre.
+    **Responsabile:** Giulia Conti.
+*   **Decisione:** Scelta della seconda proposta grafica (più sobria) per la pagina iniziale.
+    **Responsabile:** Sara Lombardi.
+*   **Decisione:** Attivazione di un'istanza cloud temporanea per le attività di test e preparazione di una stima dei costi.
+    **Responsabile:** Andrea Fabbri.",
+R008,codice,COD-4,"La seguente funzione Python dovrebbe restituire la lista delle medie mobili di ampiezza k di una lista di numeri, ma su media_mobile([1, 2, 3, 4], 2) restituisce [1.5, 2.5] anziché [1.5, 2.5, 3.5]. Individua l'errore, spiegalo brevemente e fornisci la versione corretta della funzione.
+
+```python
+def media_mobile(valori, k):
+    risultati = []
+    for i in range(len(valori) - k):
+        finestra = valori[i:i + k]
+        risultati.append(sum(finestra) / k)
+    return risultati
+```",,Correttezza funzionale e aderenza alla richiesta,4/4 superati,"L'errore nella funzione originale è nell'intervallo del ciclo `for`. La condizione `range(len(valori) - k)` genera indici da `0` a `len(valori) - k - 1`, il che significa che l'ultima finestra possibile non viene mai considerata.
+
+Per una lista di lunghezza `n` e una finestra di ampiezza `k`, le finestre valide iniziano agli indici `0, 1, ..., n - k`. Quindi il ciclo dovrebbe iterare fino a `len(valori) - k + 1` (escluso), cioè `range(len(valori) - k + 1)`.
+
+Esempio con `valori = [1, 2, 3, 4]` e `k = 2`:
+- Lunghezza = 4
+- Finestre possibili: [1,2] (indice 0), [2,3] (indice 1), [3,4] (indice 2)
+- L'indice finale è 2, quindi il range deve includere 2.
+- `range(4 - 2)` = `range(2)` → indici 0, 1 → solo 2 finestre (sbagliato)
+- `range(4 - 2 + 1)` = `range(3)` → indici 0, 1, 2 → 3 finestre (corretto)
+
+```python
+def media_mobile(valori, k):
+    risultati = []
+    for i in range(len(valori) - k + 1):
+        finestra = valori[i:i + k]
+        risultati.append(sum(finestra) / k)
+    return risultati
+```",
+R009,riassunto,RIA-4,"Riassumi la seguente lettera di reclamo in poche righe, mettendo in evidenza in modo esplicito le richieste che il cliente rivolge al fornitore.","Spett.le Ufficio Forniture di Arredi Moderni S.r.l.,
+faccio seguito all'ordine n. 4471 del 2 ottobre, relativo alla fornitura di 12 sedie ergonomiche e 6 scrivanie per il nostro nuovo ufficio di Rimini. La consegna, prevista per il 20 ottobre, è avvenuta soltanto il 6 novembre, senza alcun preavviso, costringendo il nostro personale a lavorare per oltre due settimane con arredi provvisori. Al momento del montaggio abbiamo inoltre riscontrato che tre sedie presentano il meccanismo di regolazione dell'altezza difettoso e che una scrivania ha il piano graffiato in più punti.
+Vi chiediamo pertanto di provvedere alla sostituzione delle tre sedie e della scrivania danneggiate entro quindici giorni dal ricevimento della presente, con ritiro dei pezzi difettosi a vostro carico. In considerazione del ritardo nella consegna, chiediamo inoltre l'applicazione della penale del 5% sull'importo dell'ordine prevista dall'art. 7 delle condizioni di fornitura.
+In attesa di un vostro cortese riscontro, porgiamo distinti saluti.
+Roberta Sanna – Ufficio Acquisti, Adriatica Consulting S.r.l.","Sintetico; deve indicare il ritardo e i difetti e riportare in modo esplicito le richieste: sostituzione di 3 sedie e 1 scrivania entro 15 giorni con ritiro a carico del fornitore, applicazione della penale del 5%.",,"Roberta Sanna, dell'Ufficio Acquisti di Adriatica Consulting S.r.l., scrive ad Arredi Moderni S.r.l. in merito all'ordine n. 4471 del 2 ottobre (12 sedie ergonomiche e 6 scrivanie per l'ufficio di Rimini). Lamenta che la consegna, prevista per il 20 ottobre, è avvenuta solo il 6 novembre senza preavviso, costringendo il personale a usare arredi provvisori per oltre due settimane, e che tre sedie hanno il meccanismo di regolazione dell'altezza difettoso e una scrivania ha il piano graffiato.
+
+**Richieste al fornitore:**
+1. **Sostituire** le tre sedie e la scrivania danneggiate **entro 15 giorni** dal ricevimento della lettera.
+2. **Ritirare a proprie spese** i pezzi difettosi.
+3. **Applicare la penale del 5%** sull'importo dell'ordine per il ritardo nella consegna, come previsto dall'art. 7 delle condizioni di fornitura.",
+R010,codice,COD-1,"Scrivi una funzione Python `e_palindroma(s: str) -> bool` che restituisca True se la stringa è palindroma, ignorando maiuscole/minuscole, spazi e segni di punteggiatura, e False altrimenti. Ad esempio, ""I topi non avevano nipoti"" è palindroma.",,Correttezza funzionale e aderenza alla richiesta,7/7 superati,"```python
+def e_palindroma(s: str) -> bool:
+    """"""Restituisce True se s è palindroma, ignorando maiuscole/minuscole,
+    spazi e segni di punteggiatura; False altrimenti.""""""
+    # Tiene solo lettere e cifre, convertite in minuscolo
+    caratteri = [c.casefold() for c in s if c.isalnum()]
+    return caratteri == caratteri[::-1]
+
+
+if __name__ == ""__main__"":
+    print(e_palindroma(""I topi non avevano nipoti""))  # True
+    print(e_palindroma(""Ai lati d'Italia""))           # True
+    print(e_palindroma(""Ciao mondo""))                 # False
+    print(e_palindroma(""""))                           # True
+```
+
+La funzione filtra la stringa mantenendo solo i caratteri alfanumerici (eliminando così spazi e punteggiatura), li porta in minuscolo con `casefold()` e confronta la sequenza ottenuta con la sua inversa.",
+R011,codice,COD-1,"Scrivi una funzione Python `e_palindroma(s: str) -> bool` che restituisca True se la stringa è palindroma, ignorando maiuscole/minuscole, spazi e segni di punteggiatura, e False altrimenti. Ad esempio, ""I topi non avevano nipoti"" è palindroma.",,Correttezza funzionale e aderenza alla richiesta,7/7 superati,"```python
+def e_palindroma(s: str) -> bool:
+    # Rimuove maiuscole/minuscole, spazi e segni di punteggiatura
+    cleaned = ''.join(char.lower() for char in s if char.isalnum())
+    # Controlla se la stringa pulita è uguale al suo inverso
+    return cleaned == cleaned[::-1]
+```",
+R012,riassunto,RIA-2,"Riassumi il seguente verbale di riunione in esattamente tre punti elenco, indicando per ciascuno la decisione presa e il responsabile.","Verbale della riunione del 18 settembre 2026 – Progetto nuovo portale clienti.
+Presenti: Giulia Conti (project manager), Marco Esposito (sviluppo), Sara Lombardi (marketing), Andrea Fabbri (sistemi).
+La riunione si apre con l'aggiornamento di Marco sullo stato dello sviluppo: il modulo di registrazione è completo, mentre l'area documenti accumula circa due settimane di ritardo a causa di modifiche richieste dall'ufficio legale. Dopo una breve discussione si decide di spostare il rilascio del portale dal 1° al 15 novembre; Giulia si occuperà di comunicare la nuova data alla direzione entro venerdì.
+Sara presenta due proposte grafiche per la pagina iniziale. Il gruppo sceglie la seconda, più sobria, e Sara si impegna a consegnare le versioni definitive entro il 30 settembre.
+Andrea segnala che i server di test sono vicini alla saturazione. Si discute se acquistare nuovo hardware o passare a un servizio cloud; per il momento si decide di attivare un'istanza cloud temporanea per le sole attività di test, e Andrea preparerà una stima dei costi da presentare alla prossima riunione.
+La riunione si chiude alle 11:40.","Esattamente tre punti; decisioni: rilascio spostato al 15 novembre (Giulia comunica alla direzione), scelta della seconda proposta grafica (Sara, definitive entro 30 settembre), istanza cloud temporanea per i test (Andrea, stima dei costi).",,"Ecco il riassunto del verbale in tre punti:
+
+*   **Spostamento della data di rilascio**: Si decide di posticipare il lancio del portale dal 1° al 15 novembre; il responsabile è **Giulia Conti** (comunicazione alla direzione).
+*   **Approvazione del design**: Si sceglie la seconda proposta grafica per la pagina iniziale; il responsabile è **Sara Lombardi** (consegna delle versioni definitive entro il 30 settembre).
+*   **Gestione dei server di test**: Si decide di attivare un'istanza cloud temporanea per le attività di test; il responsabile è **Andrea Fabbri** (preparazione della stima dei costi).",
+R013,codice,COD-4,"La seguente funzione Python dovrebbe restituire la lista delle medie mobili di ampiezza k di una lista di numeri, ma su media_mobile([1, 2, 3, 4], 2) restituisce [1.5, 2.5] anziché [1.5, 2.5, 3.5]. Individua l'errore, spiegalo brevemente e fornisci la versione corretta della funzione.
+
+```python
+def media_mobile(valori, k):
+    risultati = []
+    for i in range(len(valori) - k):
+        finestra = valori[i:i + k]
+        risultati.append(sum(finestra) / k)
+    return risultati
+```",,Correttezza funzionale e aderenza alla richiesta,4/4 superati,"L'errore nella funzione originale è nell'intervallo del ciclo `for`. La condizione `range(len(valori) - k)` genera indici da `0` a `len(valori) - k - 1`, il che significa che l'ultima finestra possibile non viene mai calcolata.
+
+Per una lista di lunghezza `n` e una finestra di ampiezza `k`, le finestre valide iniziano da indice `0` fino a `n - k` (incluso). Quindi il range dovrebbe essere `range(len(valori) - k + 1)`.
+
+Ecco la versione corretta:
+
+```python
+def media_mobile(valori, k):
+    risultati = []
+    for i in range(len(valori) - k + 1):
+        finestra = valori[i:i + k]
+        risultati.append(sum(finestra) / k)
+    return risultati
+```",
+R014,riassunto,RIA-1,Riassumi il seguente testo in non più di due frasi.,"La quantizzazione è una tecnica che riduce la precisione numerica con cui sono memorizzati i pesi di una rete neurale. Durante l'addestramento i pesi di un modello linguistico sono normalmente rappresentati con numeri a virgola mobile a 16 o 32 bit; per l'esecuzione, tuttavia, è possibile convertirli in formati a 8 o a 4 bit. Il vantaggio principale è la riduzione della memoria necessaria: un modello quantizzato a 4 bit occupa circa un quarto dello spazio richiesto dalla versione a 16 bit, e può quindi essere eseguito su hardware molto più modesto. Poiché la velocità di generazione dipende in larga misura dalla quantità di dati che deve essere letta dalla memoria a ogni passo, la quantizzazione rende anche le risposte più rapide. Il prezzo da pagare è un errore di approssimazione che può ridurre la qualità delle risposte: l'esperienza indica che il degrado è modesto fino a circa 4 bit per peso, mentre diventa evidente con precisioni inferiori. Per questo motivo le versioni a 4 e 5 bit sono considerate un buon compromesso per l'uso su computer personali.","Al massimo due frasi; deve citare la riduzione di precisione dei pesi, il risparmio di memoria e/o velocità e il possibile degrado di qualità (contenuto fino a circa 4 bit).",,"La quantizzazione riduce la precisione numerica dei pesi delle reti neurali, consentendo un significativo risparmio di memoria e un aumento della velocità di elaborazione. Sebbene comporti un lieve degrado della qualità, le versioni a 4 o 5 bit offrono un ottimo compromesso per l'esecuzione su hardware modesto.",
+R015,riassunto,RIA-4,"Riassumi la seguente lettera di reclamo in poche righe, mettendo in evidenza in modo esplicito le richieste che il cliente rivolge al fornitore.","Spett.le Ufficio Forniture di Arredi Moderni S.r.l.,
+faccio seguito all'ordine n. 4471 del 2 ottobre, relativo alla fornitura di 12 sedie ergonomiche e 6 scrivanie per il nostro nuovo ufficio di Rimini. La consegna, prevista per il 20 ottobre, è avvenuta soltanto il 6 novembre, senza alcun preavviso, costringendo il nostro personale a lavorare per oltre due settimane con arredi provvisori. Al momento del montaggio abbiamo inoltre riscontrato che tre sedie presentano il meccanismo di regolazione dell'altezza difettoso e che una scrivania ha il piano graffiato in più punti.
+Vi chiediamo pertanto di provvedere alla sostituzione delle tre sedie e della scrivania danneggiate entro quindici giorni dal ricevimento della presente, con ritiro dei pezzi difettosi a vostro carico. In considerazione del ritardo nella consegna, chiediamo inoltre l'applicazione della penale del 5% sull'importo dell'ordine prevista dall'art. 7 delle condizioni di fornitura.
+In attesa di un vostro cortese riscontro, porgiamo distinti saluti.
+Roberta Sanna – Ufficio Acquisti, Adriatica Consulting S.r.l.","Sintetico; deve indicare il ritardo e i difetti e riportare in modo esplicito le richieste: sostituzione di 3 sedie e 1 scrivania entro 15 giorni con ritiro a carico del fornitore, applicazione della penale del 5%.",,"La cliente, Roberta Sanna di Adriatica Consulting, segnala il ritardo nella consegna dell'ordine n. 4471 e i difetti riscontrati su tre sedie e una scrivania. Le richieste esplicite al fornitore sono:
+
+1.  La **sostituzione** dei tre prodotti difettosi entro 15 giorni, con ritiro a carico del fornitore.
+2.  L'applicazione della **penale del 5%** sull'importo totale dell'ordine per il ritardo nella consegna.",
+R016,riassunto,RIA-1,Riassumi il seguente testo in non più di due frasi.,"La quantizzazione è una tecnica che riduce la precisione numerica con cui sono memorizzati i pesi di una rete neurale. Durante l'addestramento i pesi di un modello linguistico sono normalmente rappresentati con numeri a virgola mobile a 16 o 32 bit; per l'esecuzione, tuttavia, è possibile convertirli in formati a 8 o a 4 bit. Il vantaggio principale è la riduzione della memoria necessaria: un modello quantizzato a 4 bit occupa circa un quarto dello spazio richiesto dalla versione a 16 bit, e può quindi essere eseguito su hardware molto più modesto. Poiché la velocità di generazione dipende in larga misura dalla quantità di dati che deve essere letta dalla memoria a ogni passo, la quantizzazione rende anche le risposte più rapide. Il prezzo da pagare è un errore di approssimazione che può ridurre la qualità delle risposte: l'esperienza indica che il degrado è modesto fino a circa 4 bit per peso, mentre diventa evidente con precisioni inferiori. Per questo motivo le versioni a 4 e 5 bit sono considerate un buon compromesso per l'uso su computer personali.","Al massimo due frasi; deve citare la riduzione di precisione dei pesi, il risparmio di memoria e/o velocità e il possibile degrado di qualità (contenuto fino a circa 4 bit).",,"La quantizzazione riduce la precisione numerica dei pesi delle reti neurali, diminuendo significativamente il consumo di memoria e aumentando la velocità di elaborazione. Sebbene comporti un lieve degrado della qualità delle risposte, le versioni a 4 o 5 bit offrono un ottimo compromesso per l'esecuzione su hardware modesto.",
+R017,riassunto,RIA-2,"Riassumi il seguente verbale di riunione in esattamente tre punti elenco, indicando per ciascuno la decisione presa e il responsabile.","Verbale della riunione del 18 settembre 2026 – Progetto nuovo portale clienti.
+Presenti: Giulia Conti (project manager), Marco Esposito (sviluppo), Sara Lombardi (marketing), Andrea Fabbri (sistemi).
+La riunione si apre con l'aggiornamento di Marco sullo stato dello sviluppo: il modulo di registrazione è completo, mentre l'area documenti accumula circa due settimane di ritardo a causa di modifiche richieste dall'ufficio legale. Dopo una breve discussione si decide di spostare il rilascio del portale dal 1° al 15 novembre; Giulia si occuperà di comunicare la nuova data alla direzione entro venerdì.
+Sara presenta due proposte grafiche per la pagina iniziale. Il gruppo sceglie la seconda, più sobria, e Sara si impegna a consegnare le versioni definitive entro il 30 settembre.
+Andrea segnala che i server di test sono vicini alla saturazione. Si discute se acquistare nuovo hardware o passare a un servizio cloud; per il momento si decide di attivare un'istanza cloud temporanea per le sole attività di test, e Andrea preparerà una stima dei costi da presentare alla prossima riunione.
+La riunione si chiude alle 11:40.","Esattamente tre punti; decisioni: rilascio spostato al 15 novembre (Giulia comunica alla direzione), scelta della seconda proposta grafica (Sara, definitive entro 30 settembre), istanza cloud temporanea per i test (Andrea, stima dei costi).",,"- **Rinvio del rilascio del portale dal 1° al 15 novembre**, a causa del ritardo di circa due settimane dell'area documenti dovuto alle modifiche richieste dall'ufficio legale. Responsabile: **Giulia Conti**, che comunicherà la nuova data alla direzione entro venerdì.
+- **Scelta della seconda proposta grafica (più sobria) per la pagina iniziale.** Responsabile: **Sara Lombardi**, che consegnerà le versioni definitive entro il 30 settembre.
+- **Attivazione di un'istanza cloud temporanea per le sole attività di test**, vista la saturazione dei server di test. Responsabile: **Andrea Fabbri**, che preparerà una stima dei costi da presentare alla prossima riunione.",
+R018,codice,COD-1,"Scrivi una funzione Python `e_palindroma(s: str) -> bool` che restituisca True se la stringa è palindroma, ignorando maiuscole/minuscole, spazi e segni di punteggiatura, e False altrimenti. Ad esempio, ""I topi non avevano nipoti"" è palindroma.",,Correttezza funzionale e aderenza alla richiesta,7/7 superati,"```python
+def e_palindroma(s: str) -> bool:
+    # Rimuove maiuscole/minuscole, spazi e segni di punteggiatura
+    cleaned = ''.join(char.lower() for char in s if char.isalnum())
+    # Controlla se la stringa pulita è uguale al suo inverso
+    return cleaned == cleaned[::-1]
+```",
+R019,codice,COD-2,"Scrivi una funzione Python `fondi_intervalli(intervalli: list[tuple[int, int]]) -> list[tuple[int, int]]` che, data una lista di intervalli chiusi [inizio, fine] non necessariamente ordinati, restituisca la lista degli intervalli ottenuta fondendo quelli che si sovrappongono o si toccano, ordinata per inizio. Ad esempio, [(1, 3), (8, 10), (2, 6)] diventa [(1, 6), (8, 10)].",,Correttezza funzionale e aderenza alla richiesta,6/6 superati,"```python
+def fondi_intervalli(intervalli: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    if not intervalli:
+        return []
+    
+    # Ordina gli intervalli per inizio
+    intervalli_ordinati = sorted(intervalli, key=lambda x: x[0])
+    
+    # Inizializza la lista di intervalli fusi con il primo intervallo
+    fusi = [intervalli_ordinati[0]]
+    
+    for inizio, fine in intervalli_ordinati[1:]:
+        # Prendi l'ultimo intervallo fuso
+        ultimo_inizio, ultimo_fine = fusi[-1]
+        
+        # Se l'intervallo corrente si sovrappone o tocca l'ultimo fuso
+        if inizio <= ultimo_fine:
+            # Unisci gli intervalli aggiornando la fine
+            fusi[-1] = (ultimo_inizio, max(ultimo_fine, fine))
+        else:
+            # Altrimenti aggiungi il nuovo intervallo
+            fusi.append((inizio, fine))
+    
+    return fusi
+```",
+R020,codice,COD-4,"La seguente funzione Python dovrebbe restituire la lista delle medie mobili di ampiezza k di una lista di numeri, ma su media_mobile([1, 2, 3, 4], 2) restituisce [1.5, 2.5] anziché [1.5, 2.5, 3.5]. Individua l'errore, spiegalo brevemente e fornisci la versione corretta della funzione.
+
+```python
+def media_mobile(valori, k):
+    risultati = []
+    for i in range(len(valori) - k):
+        finestra = valori[i:i + k]
+        risultati.append(sum(finestra) / k)
+    return risultati
+```",,Correttezza funzionale e aderenza alla richiesta,4/4 superati,"L'errore nella funzione originale risiede nell'intervallo del ciclo `for`. La condizione `range(len(valori) - k)` genera indici da `0` a `len(valori) - k - 1`. Questo significa che l'ultima finestra possibile (che inizia all'indice `len(valori) - k`) non viene mai elaborata.
+
+Per una lista di lunghezza `n` e una finestra di ampiezza `k`, le medie mobili valide iniziano agli indici `0, 1, ..., n-k`. Quindi il ciclo deve iterare fino a `len(valori) - k + 1` (escluso), ovvero `range(len(valori) - k + 1)`.
+
+Ecco la versione corretta:
+
+```python
+def media_mobile(valori, k):
+    risultati = []
+    for i in range(len(valori) - k + 1):
+        finestra = valori[i:i + k]
+        risultati.append(sum(finestra) / k)
+    return risultati
+```",
+R021,codice,COD-3,"Considera due tabelle SQL: clienti(id, nome, citta) e ordini(id, cliente_id, data, importo), dove data è una stringa nel formato AAAA-MM-GG. Scrivi un'interrogazione SQL che restituisca, per ciascuna città, il numero di ordini e l'importo totale degli ordini effettuati nel 2025, mostrando solo le città con un importo totale superiore a 1000 e ordinando il risultato per importo totale decrescente. Le colonne del risultato devono essere: citta, numero_ordini, totale.",,Correttezza funzionale e aderenza alla richiesta,3/3 superati,"```sql
+SELECT 
+    c.citta,
+    COUNT(o.id) AS numero_ordini,
+    SUM(o.importo) AS totale
+FROM 
+    clienti c
+JOIN 
+    ordini o ON c.id = o.cliente_id
+WHERE 
+    o.data >= '2025-01-01' AND o.data < '2026-01-01'
+GROUP BY 
+    c.citta
+HAVING 
+    SUM(o.importo) > 1000
+ORDER BY 
+    totale DESC;
+```",
+R022,codice,COD-1,"Scrivi una funzione Python `e_palindroma(s: str) -> bool` che restituisca True se la stringa è palindroma, ignorando maiuscole/minuscole, spazi e segni di punteggiatura, e False altrimenti. Ad esempio, ""I topi non avevano nipoti"" è palindroma.",,Correttezza funzionale e aderenza alla richiesta,7/7 superati,"```python
+def e_palindroma(s: str) -> bool:
+    # Rimuove maiuscole/minuscole, spazi e segni di punteggiatura
+    cleaned = ''.join(char.lower() for char in s if char.isalnum())
+    # Controlla se la stringa pulita è uguale al suo inverso
+    return cleaned == cleaned[::-1]
+```",
+R023,codice,COD-2,"Scrivi una funzione Python `fondi_intervalli(intervalli: list[tuple[int, int]]) -> list[tuple[int, int]]` che, data una lista di intervalli chiusi [inizio, fine] non necessariamente ordinati, restituisca la lista degli intervalli ottenuta fondendo quelli che si sovrappongono o si toccano, ordinata per inizio. Ad esempio, [(1, 3), (8, 10), (2, 6)] diventa [(1, 6), (8, 10)].",,Correttezza funzionale e aderenza alla richiesta,6/6 superati,"```python
+def fondi_intervalli(intervalli: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    if not intervalli:
+        return []
+    
+    # Ordina gli intervalli per inizio
+    intervalli_ordinati = sorted(intervalli, key=lambda x: x[0])
+    
+    # Inizializza la lista di intervalli fusi con il primo intervallo
+    fusi = [intervalli_ordinati[0]]
+    
+    for inizio, fine in intervalli_ordinati[1:]:
+        ultimo_inizio, ultimo_fine = fusi[-1]
+        
+        # Se l'intervallo corrente si sovrappone o tocca l'ultimo intervallo fuso
+        if inizio <= ultimo_fine:
+            # Unisci gli intervalli aggiornando il fine
+            fusi[-1] = (ultimo_inizio, max(ultimo_fine, fine))
+        else:
+            # Altrimenti aggiungi il nuovo intervallo
+            fusi.append((inizio, fine))
+    
+    return fusi
+```",
+R024,riassunto,RIA-1,Riassumi il seguente testo in non più di due frasi.,"La quantizzazione è una tecnica che riduce la precisione numerica con cui sono memorizzati i pesi di una rete neurale. Durante l'addestramento i pesi di un modello linguistico sono normalmente rappresentati con numeri a virgola mobile a 16 o 32 bit; per l'esecuzione, tuttavia, è possibile convertirli in formati a 8 o a 4 bit. Il vantaggio principale è la riduzione della memoria necessaria: un modello quantizzato a 4 bit occupa circa un quarto dello spazio richiesto dalla versione a 16 bit, e può quindi essere eseguito su hardware molto più modesto. Poiché la velocità di generazione dipende in larga misura dalla quantità di dati che deve essere letta dalla memoria a ogni passo, la quantizzazione rende anche le risposte più rapide. Il prezzo da pagare è un errore di approssimazione che può ridurre la qualità delle risposte: l'esperienza indica che il degrado è modesto fino a circa 4 bit per peso, mentre diventa evidente con precisioni inferiori. Per questo motivo le versioni a 4 e 5 bit sono considerate un buon compromesso per l'uso su computer personali.","Al massimo due frasi; deve citare la riduzione di precisione dei pesi, il risparmio di memoria e/o velocità e il possibile degrado di qualità (contenuto fino a circa 4 bit).",,"La quantizzazione riduce la precisione con cui sono memorizzati i pesi di una rete neurale (da 16 o 32 bit a 8 o 4 bit): così diminuisce la memoria necessaria (a 4 bit circa un quarto rispetto a 16 bit) e aumenta la velocità di generazione, permettendo di eseguire il modello su hardware modesto. Il prezzo è un errore di approssimazione che peggiora poco la qualità fino a circa 4 bit ma in modo evidente al di sotto, motivo per cui le versioni a 4 e 5 bit sono considerate un buon compromesso sui computer personali.",
+R025,codice,COD-3,"Considera due tabelle SQL: clienti(id, nome, citta) e ordini(id, cliente_id, data, importo), dove data è una stringa nel formato AAAA-MM-GG. Scrivi un'interrogazione SQL che restituisca, per ciascuna città, il numero di ordini e l'importo totale degli ordini effettuati nel 2025, mostrando solo le città con un importo totale superiore a 1000 e ordinando il risultato per importo totale decrescente. Le colonne del risultato devono essere: citta, numero_ordini, totale.",,Correttezza funzionale e aderenza alla richiesta,3/3 superati,"```sql
+SELECT 
+    c.citta,
+    COUNT(o.id) AS numero_ordini,
+    SUM(o.importo) AS totale
+FROM 
+    clienti c
+JOIN 
+    ordini o ON c.id = o.cliente_id
+WHERE 
+    o.data >= '2025-01-01' AND o.data <= '2025-12-31'
+GROUP BY 
+    c.citta
+HAVING 
+    SUM(o.importo) > 1000
+ORDER BY 
+    totale DESC;
+```",
+R026,codice,COD-4,"La seguente funzione Python dovrebbe restituire la lista delle medie mobili di ampiezza k di una lista di numeri, ma su media_mobile([1, 2, 3, 4], 2) restituisce [1.5, 2.5] anziché [1.5, 2.5, 3.5]. Individua l'errore, spiegalo brevemente e fornisci la versione corretta della funzione.
+
+```python
+def media_mobile(valori, k):
+    risultati = []
+    for i in range(len(valori) - k):
+        finestra = valori[i:i + k]
+        risultati.append(sum(finestra) / k)
+    return risultati
+```",,Correttezza funzionale e aderenza alla richiesta,4/4 superati,"**Errore:** il ciclo `for i in range(len(valori) - k)` si ferma un indice troppo presto. Con una lista di lunghezza `n` e finestre di ampiezza `k`, le finestre possibili sono `n - k + 1` (indici di partenza da `0` a `n - k` inclusi), ma `range(n - k)` genera solo gli indici da `0` a `n - k - 1`, escludendo l'ultima finestra. Nell'esempio, `n = 4` e `k = 2`: servono gli indici 0, 1, 2, mentre `range(2)` produce solo 0 e 1, perdendo la finestra `[3, 4]` (media 3.5). È un classico errore ""off-by-one"".
+
+**Versione corretta:**
+
+```python
+def media_mobile(valori, k):
+    risultati = []
+    for i in range(len(valori) - k + 1):
+        finestra = valori[i:i + k]
+        risultati.append(sum(finestra) / k)
+    return risultati
+
+
+print(media_mobile([1, 2, 3, 4], 2))  # [1.5, 2.5, 3.5]
+```
+
+Se `k` è maggiore della lunghezza della lista, `range` riceve un valore negativo o nullo e la funzione restituisce correttamente una lista vuota.",
+R027,riassunto,RIA-2,"Riassumi il seguente verbale di riunione in esattamente tre punti elenco, indicando per ciascuno la decisione presa e il responsabile.","Verbale della riunione del 18 settembre 2026 – Progetto nuovo portale clienti.
+Presenti: Giulia Conti (project manager), Marco Esposito (sviluppo), Sara Lombardi (marketing), Andrea Fabbri (sistemi).
+La riunione si apre con l'aggiornamento di Marco sullo stato dello sviluppo: il modulo di registrazione è completo, mentre l'area documenti accumula circa due settimane di ritardo a causa di modifiche richieste dall'ufficio legale. Dopo una breve discussione si decide di spostare il rilascio del portale dal 1° al 15 novembre; Giulia si occuperà di comunicare la nuova data alla direzione entro venerdì.
+Sara presenta due proposte grafiche per la pagina iniziale. Il gruppo sceglie la seconda, più sobria, e Sara si impegna a consegnare le versioni definitive entro il 30 settembre.
+Andrea segnala che i server di test sono vicini alla saturazione. Si discute se acquistare nuovo hardware o passare a un servizio cloud; per il momento si decide di attivare un'istanza cloud temporanea per le sole attività di test, e Andrea preparerà una stima dei costi da presentare alla prossima riunione.
+La riunione si chiude alle 11:40.","Esattamente tre punti; decisioni: rilascio spostato al 15 novembre (Giulia comunica alla direzione), scelta della seconda proposta grafica (Sara, definitive entro 30 settembre), istanza cloud temporanea per i test (Andrea, stima dei costi).",,"Ecco il riassunto del verbale in tre punti elenco:
+
+*   **Decisione:** Spostamento della data di rilascio del portale dal 1° al 15 novembre e comunicazione della nuova scadenza alla direzione.
+    **Responsabile:** Giulia Conti
+*   **Decisione:** Scelta della seconda proposta grafica (più sobria) per la pagina iniziale e consegna delle versioni definitive.
+    **Responsabile:** Sara Lombardi
+*   **Decisione:** Attivazione di un'istanza cloud temporanea per le attività di test e preparazione di una stima dei costi.
+    **Responsabile:** Andrea Fabbri",
+R028,codice,COD-3,"Considera due tabelle SQL: clienti(id, nome, citta) e ordini(id, cliente_id, data, importo), dove data è una stringa nel formato AAAA-MM-GG. Scrivi un'interrogazione SQL che restituisca, per ciascuna città, il numero di ordini e l'importo totale degli ordini effettuati nel 2025, mostrando solo le città con un importo totale superiore a 1000 e ordinando il risultato per importo totale decrescente. Le colonne del risultato devono essere: citta, numero_ordini, totale.",,Correttezza funzionale e aderenza alla richiesta,3/3 superati,"```sql
+SELECT 
+    c.citta,
+    COUNT(o.id) AS numero_ordini,
+    SUM(o.importo) AS totale
+FROM 
+    clienti c
+JOIN 
+    ordini o ON c.id = o.cliente_id
+WHERE 
+    o.data >= '2025-01-01' AND o.data <= '2025-12-31'
+GROUP BY 
+    c.citta
+HAVING 
+    SUM(o.importo) > 1000
+ORDER BY 
+    totale DESC;
+```",
+R029,codice,COD-2,"Scrivi una funzione Python `fondi_intervalli(intervalli: list[tuple[int, int]]) -> list[tuple[int, int]]` che, data una lista di intervalli chiusi [inizio, fine] non necessariamente ordinati, restituisca la lista degli intervalli ottenuta fondendo quelli che si sovrappongono o si toccano, ordinata per inizio. Ad esempio, [(1, 3), (8, 10), (2, 6)] diventa [(1, 6), (8, 10)].",,Correttezza funzionale e aderenza alla richiesta,6/6 superati,"```python
+def fondi_intervalli(intervalli: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """"""Fonde gli intervalli chiusi che si sovrappongono o si toccano
+    e restituisce il risultato ordinato per inizio.""""""
+    if not intervalli:
+        return []
+
+    # Ordina per estremo iniziale
+    ordinati = sorted(intervalli, key=lambda intervallo: intervallo[0])
+
+    risultato = [ordinati[0]]
+    for inizio, fine in ordinati[1:]:
+        ultimo_inizio, ultima_fine = risultato[-1]
+        if inizio <= ultima_fine:
+            # Sovrapposizione o contatto: estende l'ultimo intervallo
+            risultato[-1] = (ultimo_inizio, max(ultima_fine, fine))
+        else:
+            risultato.append((inizio, fine))
+
+    return risultato
+
+
+if __name__ == ""__main__"":
+    print(fondi_intervalli([(1, 3), (8, 10), (2, 6)]))  # [(1, 6), (8, 10)]
+    print(fondi_intervalli([(1, 4), (4, 5)]))           # [(1, 5)]
+    print(fondi_intervalli([(1, 10), (2, 3)]))          # [(1, 10)]
+    print(fondi_intervalli([]))                         # []
+```
+
+L'algoritmo ordina gli intervalli per inizio (O(n log n)) e poi li scorre una sola volta: se l'intervallo corrente inizia prima o esattamente dove finisce l'ultimo intervallo del risultato, i due vengono fusi prendendo la fine massima; altrimenti l'intervallo viene aggiunto come nuovo elemento.",
+R030,codice,COD-2,"Scrivi una funzione Python `fondi_intervalli(intervalli: list[tuple[int, int]]) -> list[tuple[int, int]]` che, data una lista di intervalli chiusi [inizio, fine] non necessariamente ordinati, restituisca la lista degli intervalli ottenuta fondendo quelli che si sovrappongono o si toccano, ordinata per inizio. Ad esempio, [(1, 3), (8, 10), (2, 6)] diventa [(1, 6), (8, 10)].",,Correttezza funzionale e aderenza alla richiesta,6/6 superati,"```python
+def fondi_intervalli(intervalli: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    if not intervalli:
+        return []
+    
+    # Ordina gli intervalli per inizio
+    intervalli_ordinati = sorted(intervalli, key=lambda x: x[0])
+    
+    # Inizializza la lista di intervalli fusi con il primo intervallo
+    fusi = [intervalli_ordinati[0]]
+    
+    for inizio, fine in intervalli_ordinati[1:]:
+        # Prendi l'ultimo intervallo fuso
+        ultimo_inizio, ultimo_fine = fusi[-1]
+        
+        # Se l'intervallo corrente si sovrappone o tocca l'ultimo fuso
+        if inizio <= ultimo_fine:
+            # Unisci gli intervalli aggiornando la fine
+            fusi[-1] = (ultimo_inizio, max(ultimo_fine, fine))
+        else:
+            # Altrimenti aggiungi il nuovo intervallo
+            fusi.append((inizio, fine))
+    
+    return fusi
+```",
+R031,riassunto,RIA-4,"Riassumi la seguente lettera di reclamo in poche righe, mettendo in evidenza in modo esplicito le richieste che il cliente rivolge al fornitore.","Spett.le Ufficio Forniture di Arredi Moderni S.r.l.,
+faccio seguito all'ordine n. 4471 del 2 ottobre, relativo alla fornitura di 12 sedie ergonomiche e 6 scrivanie per il nostro nuovo ufficio di Rimini. La consegna, prevista per il 20 ottobre, è avvenuta soltanto il 6 novembre, senza alcun preavviso, costringendo il nostro personale a lavorare per oltre due settimane con arredi provvisori. Al momento del montaggio abbiamo inoltre riscontrato che tre sedie presentano il meccanismo di regolazione dell'altezza difettoso e che una scrivania ha il piano graffiato in più punti.
+Vi chiediamo pertanto di provvedere alla sostituzione delle tre sedie e della scrivania danneggiate entro quindici giorni dal ricevimento della presente, con ritiro dei pezzi difettosi a vostro carico. In considerazione del ritardo nella consegna, chiediamo inoltre l'applicazione della penale del 5% sull'importo dell'ordine prevista dall'art. 7 delle condizioni di fornitura.
+In attesa di un vostro cortese riscontro, porgiamo distinti saluti.
+Roberta Sanna – Ufficio Acquisti, Adriatica Consulting S.r.l.","Sintetico; deve indicare il ritardo e i difetti e riportare in modo esplicito le richieste: sostituzione di 3 sedie e 1 scrivania entro 15 giorni con ritiro a carico del fornitore, applicazione della penale del 5%.",,"La cliente Roberta Sanna segnala il ritardo nella consegna degli arredi (previsti il 20 ottobre, consegnati il 6 novembre) e i difetti riscontrati su tre sedie e una scrivania.
+
+Le richieste esplicite al fornitore sono:
+1. **Sostituzione** delle tre sedie difettose e della scrivania graffiata entro 15 giorni, con ritiro dei pezzi a carico del fornitore.
+2. **Applicazione della penale del 5%** sull'importo totale dell'ordine per il ritardo nella consegna, come previsto dalle condizioni contrattuali.",
+R032,riassunto,RIA-3,"Riassumi il seguente testo in una sola frase, comprensibile a un lettore senza competenze tecniche.","La Retrieval-Augmented Generation (RAG) è un'architettura che combina un modello linguistico con un sistema di ricerca documentale. Quando l'utente pone una domanda, il sistema non si affida soltanto alle conoscenze apprese dal modello durante l'addestramento, che possono essere incomplete, superate o prive delle informazioni interne di un'organizzazione. Prima di generare la risposta, un componente di recupero cerca in una base documentale i passaggi più pertinenti alla domanda, tipicamente confrontando rappresentazioni vettoriali dei testi, e li inserisce nel prompt insieme alla domanda stessa. Il modello elabora quindi la risposta basandosi sui documenti forniti, che possono anche essere citati come fonte. In questo modo è possibile aggiornare le conoscenze del sistema semplicemente aggiungendo documenti, senza riaddestrare il modello, e si riduce il rischio che il modello inventi informazioni.","Una sola frase, senza gergo tecnico non spiegato; deve trasmettere l'idea che il sistema cerca prima nei documenti le informazioni utili e poi risponde basandosi su di esse.",,"La tecnologia RAG migliora le risposte dell'intelligenza artificiale cercando informazioni aggiornate e affidabili in una banca dati prima di rispondere, riducendo così il rischio di errori o invenzioni.",

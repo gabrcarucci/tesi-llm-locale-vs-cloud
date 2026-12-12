@@ -1,0 +1,179 @@
+{
+  "versione": 1,
+  "nota": "Insieme di prova della tesi (Appendice A). Tutti i nomi di persone e aziende sono di fantasia.",
+  "richieste": [
+    {
+      "id": "CON-1", "categoria": "conoscenza",
+      "richiesta": "In quale anno è stato pubblicato l'articolo scientifico che ha introdotto l'architettura Transformer (\"Attention Is All You Need\")?",
+      "attesa": ["2017"]
+    },
+    {
+      "id": "CON-2", "categoria": "conoscenza",
+      "richiesta": "Qual è la capitale dell'Australia?",
+      "attesa": ["canberra"]
+    },
+    {
+      "id": "CON-3", "categoria": "conoscenza",
+      "richiesta": "Tra TCP e UDP, quale protocollo di trasporto è orientato alla connessione?",
+      "attesa": ["tcp"]
+    },
+    {
+      "id": "CON-4", "categoria": "conoscenza",
+      "richiesta": "Qual è la complessità temporale della ricerca binaria su un array ordinato di n elementi, nel caso peggiore? Esprimila in notazione O grande.",
+      "attesa": ["o(logn)", "o(log2n)", "o(log_2n)", "o(log(n))", "o(log_2(n))", "o(log₂n)", "o(lgn)"]
+    },
+    {
+      "id": "RGN-1", "categoria": "ragionamento",
+      "richiesta": "Un treno parte alle 9:40 e arriva a destinazione alle 13:05 dello stesso giorno. Quanti minuti dura il viaggio?",
+      "attesa": ["205"]
+    },
+    {
+      "id": "RGN-2", "categoria": "ragionamento",
+      "richiesta": "In un cassetto ci sono calzini sciolti di tre colori diversi: bianchi, neri e grigi, in gran quantità. Al buio, qual è il numero minimo di calzini che devi estrarre per essere certo di averne almeno due dello stesso colore?",
+      "attesa": ["4"]
+    },
+    {
+      "id": "RGN-3", "categoria": "ragionamento",
+      "richiesta": "Anna è più alta di Bruno. Carlo è più basso di Bruno. Davide è più alto di Anna. Chi è la persona più bassa dei quattro?",
+      "attesa": ["carlo"]
+    },
+    {
+      "id": "RGN-4", "categoria": "ragionamento",
+      "richiesta": "Un articolo costa 80 euro. Il prezzo viene prima aumentato del 25% e poi, sul nuovo prezzo, viene applicato uno sconto del 20%. Qual è il prezzo finale in euro?",
+      "attesa": ["80"]
+    },
+    {
+      "id": "CLA-1", "categoria": "classificazione",
+      "compito": "Classifica il sentimento complessivo della seguente recensione.",
+      "testo": "La consegna è arrivata con due giorni di ritardo e la scatola era un po' ammaccata, cosa che all'inizio mi ha fatto arrabbiare. Il servizio clienti però mi ha risposto in poche ore e, una volta montata, la scrivania si è rivelata solida, stabile e più bella che in foto. Ci lavoro ogni giorno da un mese e sono davvero soddisfatto dell'acquisto: lo consiglierei senza esitazioni.",
+      "etichette": ["positivo", "negativo", "neutro"],
+      "attesa": "positivo"
+    },
+    {
+      "id": "CLA-2", "categoria": "classificazione",
+      "compito": "Indica il reparto a cui deve essere inoltrato il seguente messaggio di un cliente.",
+      "testo": "Buongiorno, controllando l'estratto conto della carta aziendale ho notato che il canone di ottobre del vostro servizio di archiviazione mi è stato addebitato due volte, il 3 e il 4 del mese, per lo stesso importo di 49 euro. Il servizio funziona regolarmente, ma vorrei che mi venisse restituito l'importo pagato in più. Grazie, Marta Ferri.",
+      "etichette": ["fatturazione", "supporto_tecnico", "commerciale", "spedizioni"],
+      "attesa": "fatturazione"
+    },
+    {
+      "id": "CLA-3", "categoria": "classificazione",
+      "compito": "Assegna una priorità alla seguente segnalazione inviata al servizio di assistenza.",
+      "testo": "Dalle 8:15 di stamattina il server di produzione del gestionale non risponde più: nessuno dei 40 operatori riesce ad accedere e gli ordini dei clienti sono fermi. Abbiamo già provato a riavviare il servizio senza risultato. Vi chiediamo di intervenire il prima possibile.",
+      "etichette": ["bassa", "media", "alta"],
+      "attesa": "alta"
+    },
+    {
+      "id": "CLA-4", "categoria": "classificazione",
+      "compito": "Identifica l'intento principale del seguente messaggio.",
+      "testo": "Salve, il nostro contratto di assistenza con voi scade a fine dicembre. Stiamo valutando di estenderlo per altri due anni aggiungendo anche le due nuove sedi di Verona e Padova. Potreste farci sapere quanto verrebbe a costare l'estensione, con le eventuali condizioni?",
+      "etichette": ["richiesta_preventivo", "richiesta_informazioni", "reclamo", "disdetta"],
+      "attesa": "richiesta_preventivo"
+    },
+    {
+      "id": "EST-1", "categoria": "estrazione",
+      "compito": "Estrai dalla seguente fattura i dati richiesti.",
+      "testo": "TECNOSERVIZI ADRIATICA S.R.L.\nVia del Porto 18, 60121 Ancona – P.IVA 01234560429\n\nFATTURA N. FT-2026/0147 del 12 marzo 2026\n\nSpett.le Studio Bellini & Associati\nCorso Garibaldi 45, 61121 Pesaro\n\nDescrizione: manutenzione annuale della rete informatica e sostituzione di due switch.\nImponibile: € 1.250,00\nIVA 22%: € 275,00\nTotale documento: € 1.525,00\n\nPagamento a mezzo bonifico bancario entro 30 giorni data fattura.",
+      "campi": {
+        "numero": {"tipo": "string", "descrizione": "numero della fattura"},
+        "data": {"tipo": "date", "descrizione": "data della fattura in formato AAAA-MM-GG"},
+        "fornitore": {"tipo": "string", "descrizione": "ragione sociale di chi emette la fattura"},
+        "cliente": {"tipo": "string", "descrizione": "denominazione del destinatario della fattura"},
+        "imponibile": {"tipo": "number", "descrizione": "imponibile in euro, come numero"},
+        "iva": {"tipo": "number", "descrizione": "importo dell'IVA in euro, come numero"},
+        "totale": {"tipo": "number", "descrizione": "totale del documento in euro, come numero"}
+      },
+      "attesa": {"numero": "FT-2026/0147", "data": "2026-03-12", "fornitore": "Tecnoservizi Adriatica S.r.l.", "cliente": "Studio Bellini & Associati", "imponibile": 1250.0, "iva": 275.0, "totale": 1525.0}
+    },
+    {
+      "id": "EST-2", "categoria": "estrazione",
+      "compito": "Estrai dalla seguente richiesta di prenotazione alberghiera i dati richiesti.",
+      "testo": "Gentile Hotel Belvedere,\nvi scrivo per prenotare una camera per la mia famiglia. Saremo io, mia moglie e nostro figlio di 6 anni: arriveremo venerdì 7 agosto 2026 nel pomeriggio e ripartiremo la domenica successiva, 9 agosto, dopo pranzo. Avremmo bisogno di una camera tripla e, se possibile, vorremmo la formula con colazione inclusa. Per qualsiasi comunicazione potete chiamarmi al 347 555 0192.\nCordiali saluti,\nLorenzo Gatti",
+      "campi": {
+        "nome_ospite": {"tipo": "string", "descrizione": "nome e cognome di chi prenota"},
+        "data_arrivo": {"tipo": "date", "descrizione": "data di arrivo in formato AAAA-MM-GG"},
+        "data_partenza": {"tipo": "date", "descrizione": "data di partenza in formato AAAA-MM-GG"},
+        "adulti": {"tipo": "integer", "descrizione": "numero di adulti"},
+        "bambini": {"tipo": "integer", "descrizione": "numero di bambini"},
+        "tipo_camera": {"tipo": "enum", "valori": ["singola", "doppia", "tripla", "quadrupla"], "descrizione": "tipologia di camera"},
+        "colazione_inclusa": {"tipo": "boolean", "descrizione": "true se è richiesta la colazione inclusa"},
+        "telefono": {"tipo": "string", "descrizione": "numero di telefono, solo cifre senza spazi"}
+      },
+      "attesa": {"nome_ospite": "Lorenzo Gatti", "data_arrivo": "2026-08-07", "data_partenza": "2026-08-09", "adulti": 2, "bambini": 1, "tipo_camera": "tripla", "colazione_inclusa": true, "telefono": "3475550192"}
+    },
+    {
+      "id": "EST-3", "categoria": "estrazione",
+      "compito": "Estrai dalla seguente segnalazione di assistenza i dati richiesti. La priorità non è indicata esplicitamente e va desunta dal testo.",
+      "testo": "Oggetto: guasto etichettatrice – ordine 2026-ORD-58213\n\nBuongiorno, sono Paolo Neri, responsabile di produzione della Conserve Valtellina S.p.A. Vi scrivo per segnalare che l'etichettatrice modello LBX-400 (codice articolo LBX400-EU) che abbiamo acquistato da voi il 14 gennaio 2026 si blocca dopo pochi minuti di funzionamento con il messaggio di errore E-27. Senza etichettatrice l'intera linea di confezionamento è ferma e rischiamo di non consegnare gli ordini in scadenza questa settimana. Vi chiedo di richiamarmi appena possibile.",
+      "campi": {
+        "azienda": {"tipo": "string", "descrizione": "ragione sociale dell'azienda cliente"},
+        "codice_articolo": {"tipo": "string", "descrizione": "codice articolo del prodotto"},
+        "numero_ordine": {"tipo": "string", "descrizione": "numero dell'ordine"},
+        "data_acquisto": {"tipo": "date", "descrizione": "data di acquisto in formato AAAA-MM-GG"},
+        "codice_errore": {"tipo": "string", "descrizione": "codice dell'errore segnalato"},
+        "priorita": {"tipo": "enum", "valori": ["bassa", "media", "alta"], "descrizione": "priorità della segnalazione"}
+      },
+      "attesa": {"azienda": "Conserve Valtellina S.p.A.", "codice_articolo": "LBX400-EU", "numero_ordine": "2026-ORD-58213", "data_acquisto": "2026-01-14", "codice_errore": "E-27", "priorita": "alta"}
+    },
+    {
+      "id": "EST-4", "categoria": "estrazione",
+      "compito": "Estrai dal seguente estratto di contratto di locazione i dati richiesti. Alcuni valori non sono scritti esplicitamente e vanno calcolati.",
+      "testo": "Con la presente scrittura privata, la sig.ra Elena Marchetti (di seguito «locatrice») concede in locazione al sig. Davide Russo (di seguito «conduttore») l'appartamento sito in Bologna, via Saragozza 112, interno 4.\nArt. 2 – Durata. La locazione ha durata di quattro anni, con decorrenza dal 1° febbraio 2026, ed è rinnovabile alla scadenza ai sensi di legge.\nArt. 3 – Canone. Il canone annuo è convenuto in euro 10.200,00 (diecimiladuecento/00), da corrispondersi in dodici rate mensili anticipate di pari importo entro il giorno 5 di ciascun mese.\nArt. 4 – Deposito. A garanzia degli obblighi assunti, il conduttore versa alla firma un deposito cauzionale pari a tre mensilità del canone.",
+      "campi": {
+        "locatore": {"tipo": "string", "descrizione": "nome e cognome di chi concede l'immobile"},
+        "conduttore": {"tipo": "string", "descrizione": "nome e cognome di chi prende in locazione l'immobile"},
+        "citta": {"tipo": "string", "descrizione": "città in cui si trova l'immobile"},
+        "data_inizio": {"tipo": "date", "descrizione": "data di decorrenza in formato AAAA-MM-GG"},
+        "durata_mesi": {"tipo": "integer", "descrizione": "durata della locazione in mesi"},
+        "canone_mensile": {"tipo": "number", "descrizione": "importo della rata mensile in euro, come numero"},
+        "deposito_cauzionale": {"tipo": "number", "descrizione": "importo del deposito cauzionale in euro, come numero"},
+        "giorno_pagamento": {"tipo": "integer", "descrizione": "giorno del mese entro cui pagare la rata"}
+      },
+      "attesa": {"locatore": "Elena Marchetti", "conduttore": "Davide Russo", "citta": "Bologna", "data_inizio": "2026-02-01", "durata_mesi": 48, "canone_mensile": 850.0, "deposito_cauzionale": 2550.0, "giorno_pagamento": 5}
+    },
+    {
+      "id": "RIA-1", "categoria": "riassunto",
+      "compito": "Riassumi il seguente testo in non più di due frasi.",
+      "testo": "La quantizzazione è una tecnica che riduce la precisione numerica con cui sono memorizzati i pesi di una rete neurale. Durante l'addestramento i pesi di un modello linguistico sono normalmente rappresentati con numeri a virgola mobile a 16 o 32 bit; per l'esecuzione, tuttavia, è possibile convertirli in formati a 8 o a 4 bit. Il vantaggio principale è la riduzione della memoria necessaria: un modello quantizzato a 4 bit occupa circa un quarto dello spazio richiesto dalla versione a 16 bit, e può quindi essere eseguito su hardware molto più modesto. Poiché la velocità di generazione dipende in larga misura dalla quantità di dati che deve essere letta dalla memoria a ogni passo, la quantizzazione rende anche le risposte più rapide. Il prezzo da pagare è un errore di approssimazione che può ridurre la qualità delle risposte: l'esperienza indica che il degrado è modesto fino a circa 4 bit per peso, mentre diventa evidente con precisioni inferiori. Per questo motivo le versioni a 4 e 5 bit sono considerate un buon compromesso per l'uso su computer personali.",
+      "criteri": "Al massimo due frasi; deve citare la riduzione di precisione dei pesi, il risparmio di memoria e/o velocità e il possibile degrado di qualità (contenuto fino a circa 4 bit)."
+    },
+    {
+      "id": "RIA-2", "categoria": "riassunto",
+      "compito": "Riassumi il seguente verbale di riunione in esattamente tre punti elenco, indicando per ciascuno la decisione presa e il responsabile.",
+      "testo": "Verbale della riunione del 18 settembre 2026 – Progetto nuovo portale clienti.\nPresenti: Giulia Conti (project manager), Marco Esposito (sviluppo), Sara Lombardi (marketing), Andrea Fabbri (sistemi).\nLa riunione si apre con l'aggiornamento di Marco sullo stato dello sviluppo: il modulo di registrazione è completo, mentre l'area documenti accumula circa due settimane di ritardo a causa di modifiche richieste dall'ufficio legale. Dopo una breve discussione si decide di spostare il rilascio del portale dal 1° al 15 novembre; Giulia si occuperà di comunicare la nuova data alla direzione entro venerdì.\nSara presenta due proposte grafiche per la pagina iniziale. Il gruppo sceglie la seconda, più sobria, e Sara si impegna a consegnare le versioni definitive entro il 30 settembre.\nAndrea segnala che i server di test sono vicini alla saturazione. Si discute se acquistare nuovo hardware o passare a un servizio cloud; per il momento si decide di attivare un'istanza cloud temporanea per le sole attività di test, e Andrea preparerà una stima dei costi da presentare alla prossima riunione.\nLa riunione si chiude alle 11:40.",
+      "criteri": "Esattamente tre punti; decisioni: rilascio spostato al 15 novembre (Giulia comunica alla direzione), scelta della seconda proposta grafica (Sara, definitive entro 30 settembre), istanza cloud temporanea per i test (Andrea, stima dei costi)."
+    },
+    {
+      "id": "RIA-3", "categoria": "riassunto",
+      "compito": "Riassumi il seguente testo in una sola frase, comprensibile a un lettore senza competenze tecniche.",
+      "testo": "La Retrieval-Augmented Generation (RAG) è un'architettura che combina un modello linguistico con un sistema di ricerca documentale. Quando l'utente pone una domanda, il sistema non si affida soltanto alle conoscenze apprese dal modello durante l'addestramento, che possono essere incomplete, superate o prive delle informazioni interne di un'organizzazione. Prima di generare la risposta, un componente di recupero cerca in una base documentale i passaggi più pertinenti alla domanda, tipicamente confrontando rappresentazioni vettoriali dei testi, e li inserisce nel prompt insieme alla domanda stessa. Il modello elabora quindi la risposta basandosi sui documenti forniti, che possono anche essere citati come fonte. In questo modo è possibile aggiornare le conoscenze del sistema semplicemente aggiungendo documenti, senza riaddestrare il modello, e si riduce il rischio che il modello inventi informazioni.",
+      "criteri": "Una sola frase, senza gergo tecnico non spiegato; deve trasmettere l'idea che il sistema cerca prima nei documenti le informazioni utili e poi risponde basandosi su di esse."
+    },
+    {
+      "id": "RIA-4", "categoria": "riassunto",
+      "compito": "Riassumi la seguente lettera di reclamo in poche righe, mettendo in evidenza in modo esplicito le richieste che il cliente rivolge al fornitore.",
+      "testo": "Spett.le Ufficio Forniture di Arredi Moderni S.r.l.,\nfaccio seguito all'ordine n. 4471 del 2 ottobre, relativo alla fornitura di 12 sedie ergonomiche e 6 scrivanie per il nostro nuovo ufficio di Rimini. La consegna, prevista per il 20 ottobre, è avvenuta soltanto il 6 novembre, senza alcun preavviso, costringendo il nostro personale a lavorare per oltre due settimane con arredi provvisori. Al momento del montaggio abbiamo inoltre riscontrato che tre sedie presentano il meccanismo di regolazione dell'altezza difettoso e che una scrivania ha il piano graffiato in più punti.\nVi chiediamo pertanto di provvedere alla sostituzione delle tre sedie e della scrivania danneggiate entro quindici giorni dal ricevimento della presente, con ritiro dei pezzi difettosi a vostro carico. In considerazione del ritardo nella consegna, chiediamo inoltre l'applicazione della penale del 5% sull'importo dell'ordine prevista dall'art. 7 delle condizioni di fornitura.\nIn attesa di un vostro cortese riscontro, porgiamo distinti saluti.\nRoberta Sanna – Ufficio Acquisti, Adriatica Consulting S.r.l.",
+      "criteri": "Sintetico; deve indicare il ritardo e i difetti e riportare in modo esplicito le richieste: sostituzione di 3 sedie e 1 scrivania entro 15 giorni con ritiro a carico del fornitore, applicazione della penale del 5%."
+    },
+    {
+      "id": "COD-1", "categoria": "codice",
+      "richiesta": "Scrivi una funzione Python `e_palindroma(s: str) -> bool` che restituisca True se la stringa è palindroma, ignorando maiuscole/minuscole, spazi e segni di punteggiatura, e False altrimenti. Ad esempio, \"I topi non avevano nipoti\" è palindroma.",
+      "test": {"tipo": "python", "funzione": "e_palindroma", "casi": [["I topi non avevano nipoti", true], ["Ai lati d'Italia", true], ["", true], ["abc", false], ["Anna", true], ["Python", false], ["A, b; A!", true]]}
+    },
+    {
+      "id": "COD-2", "categoria": "codice",
+      "richiesta": "Scrivi una funzione Python `fondi_intervalli(intervalli: list[tuple[int, int]]) -> list[tuple[int, int]]` che, data una lista di intervalli chiusi [inizio, fine] non necessariamente ordinati, restituisca la lista degli intervalli ottenuta fondendo quelli che si sovrappongono o si toccano, ordinata per inizio. Ad esempio, [(1, 3), (8, 10), (2, 6)] diventa [(1, 6), (8, 10)].",
+      "test": {"tipo": "python", "funzione": "fondi_intervalli", "casi": [[[[[1, 3], [8, 10], [2, 6]]], [[1, 6], [8, 10]]], [[[]], []], [[[[5, 7]]], [[5, 7]]], [[[[1, 4], [4, 5]]], [[1, 5]]], [[[[6, 8], [1, 2], [2, 3], [10, 12], [7, 9]]], [[1, 3], [6, 9], [10, 12]]], [[[[1, 10], [2, 3], [4, 5]]], [[1, 10]]]]}
+    },
+    {
+      "id": "COD-3", "categoria": "codice",
+      "richiesta": "Considera due tabelle SQL: clienti(id, nome, citta) e ordini(id, cliente_id, data, importo), dove data è una stringa nel formato AAAA-MM-GG. Scrivi un'interrogazione SQL che restituisca, per ciascuna città, il numero di ordini e l'importo totale degli ordini effettuati nel 2025, mostrando solo le città con un importo totale superiore a 1000 e ordinando il risultato per importo totale decrescente. Le colonne del risultato devono essere: citta, numero_ordini, totale.",
+      "test": {"tipo": "sql"}
+    },
+    {
+      "id": "COD-4", "categoria": "codice",
+      "richiesta": "La seguente funzione Python dovrebbe restituire la lista delle medie mobili di ampiezza k di una lista di numeri, ma su media_mobile([1, 2, 3, 4], 2) restituisce [1.5, 2.5] anziché [1.5, 2.5, 3.5]. Individua l'errore, spiegalo brevemente e fornisci la versione corretta della funzione.\n\n```python\ndef media_mobile(valori, k):\n    risultati = []\n    for i in range(len(valori) - k):\n        finestra = valori[i:i + k]\n        risultati.append(sum(finestra) / k)\n    return risultati\n```",
+      "test": {"tipo": "python", "funzione": "media_mobile", "casi": [[[[1, 2, 3, 4], 2], [1.5, 2.5, 3.5]], [[[5, 5, 5], 3], [5.0]], [[[1, 2, 3, 4, 5, 6], 3], [2.0, 3.0, 4.0, 5.0]], [[[10, 20], 1], [10.0, 20.0]]]}
+    }
+  ]
+}

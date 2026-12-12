@@ -1,0 +1,43 @@
+{
+  "servizi": {
+    "locale": {
+      "tipo": "openai",
+      "base_url": "http://localhost:8000/v1",
+      "api_key": "EMPTY",
+      "modello": "nvidia/Qwen3.6-35B-A3B-NVFP4",
+      "thinking": false,
+      "temperatura": 0,
+      "max_token": 2048,
+      "costo_orario_eur": 0.1822,
+      "nota_costo": "133 EUR/mese (ammortamento + energia, Tabella 4.1) / 730 ore"
+    },
+    "cloud": {
+      "tipo": "anthropic",
+      "modello": "claude-opus-5-5",
+      "effort": "medium",
+      "max_token": 16000,
+      "prezzo_ingresso": 4.0,
+      "prezzo_uscita": 20.0,
+      "nota": "Richiede ANTHROPIC_API_KEY. Prezzi in dollari per milione di token (parita' EUR/USD come nel par. 4.3)."
+    },
+    "cloud_replay": {
+      "tipo": "replay",
+      "modello": "claude-opus-5-5",
+      "file": "risposte_cloud.json",
+      "stima_token_url": "http://localhost:8000",
+      "prezzo_ingresso": 4.0,
+      "prezzo_uscita": 20.0,
+      "ripetizioni": 1,
+      "nota": "Risposte reali di Claude Opus 5.5 ottenute fuori dalle API (nessuna misura di tempo); token stimati con il tokenizer del modello locale."
+    }
+  },
+  "configurazioni": [
+    {"nome": "Locale diretto",   "servizio": "locale",       "modalita": "diretta"},
+    {"nome": "Locale pipeline",  "servizio": "locale",       "modalita": "pipeline"},
+    {"nome": "Cloud diretto",    "servizio": "cloud_replay", "modalita": "diretta"},
+    {"nome": "Cloud pipeline",   "servizio": "cloud_replay", "modalita": "pipeline"}
+  ],
+  "ripetizioni": 3,
+  "max_correzioni": 2,
+  "file_risultati": "risultati.jsonl"
+}

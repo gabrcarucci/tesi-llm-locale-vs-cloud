@@ -3,100 +3,250 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LLM in locale e in cloud</title>
+<title>Banco di prova – LLM in locale e in cloud</title>
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<header>
-  <h1>LLM in locale e in cloud</h1>
-  <p class="sotto">Banco di prova della tesi – Qwen3.6-35B-A3B su DGX Spark contro Claude Opus 5.5</p>
-  <nav>
-    <button data-vista="panoramica" class="attivo">Tabelle</button>
-    <button data-vista="risultati">Risultati</button>
-    <button data-vista="richieste">Richieste</button>
-    <button data-vista="esegui">Esegui test</button>
-    <button data-vista="ambiente">Ambiente</button>
-  </nav>
-</header>
-
-<main>
-  <section id="panoramica" class="vista">
-    <div class="barra">
-      <label>Serie <select id="tab-serie"><option value="1">Prima serie</option><option value="2">Seconda serie</option></select></label>
-      <button id="rigenera">Rigenera dai risultati</button>
-      <span id="rigenera-esito" class="nota"></span>
+<div class="app">
+  <aside class="lato">
+    <div class="marchio">
+      <div class="logo" aria-hidden="true">LLM</div>
+      <div><b>Banco di prova</b><small>LLM in locale e in cloud</small></div>
     </div>
-    <p class="nota">Tabelle del Capitolo 6, generate dai file dei risultati salvati nel repository.</p>
-    <div id="tabelle" class="md"></div>
-  </section>
+    <nav id="menu">
+      <a href="#home" data-vista="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Panoramica</span></a>
+      <a href="#esegui" data-vista="esegui"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><span>Esegui test</span></a>
+      <a href="#risultati" data-vista="risultati"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Risultati</span></a>
+      <a href="#modelli" data-vista="modelli"><svg viewBox="0 0 24 24"><path d="M15 7a4 4 0 1 1-3.9 4.9L4 19v-3h2v-2h2l1.1-1.1A4 4 0 0 1 15 7z"/></svg><span>Modelli e chiavi</span></a>
+      <a href="#tabelle" data-vista="tabelle"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg><span>Tabelle della tesi</span></a>
+      <a href="#richieste" data-vista="richieste"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg><span>Richieste</span></a>
+    </nav>
+    <div class="lato-stato" id="lato-stato"></div>
+  </aside>
 
-  <section id="risultati" class="vista" hidden>
-    <div class="barra">
-      <label>File <select id="fonte"></select></label>
-      <label>Configurazione <select id="f-conf"><option value="">tutte</option></select></label>
-      <label>Categoria <select id="f-cat"><option value="">tutte</option></select></label>
-      <label>Esito <select id="f-esito">
-        <option value="">tutti</option><option value="si">corrette</option>
-        <option value="no">non corrette</option><option value="nv">non valutate qui</option>
-      </select></label>
-    </div>
-    <h2>Riepilogo per configurazione</h2>
-    <p class="nota">Valori mediani. Le risposte cloud rilette da file non hanno tempi. Riassunti e codice sono valutati a parte (Tabelle).</p>
-    <div id="riepilogo"></div>
-    <h2>Esecuzioni <span id="conteggio" class="nota"></span></h2>
-    <div class="due-colonne">
-      <div id="elenco"></div>
-      <div id="dettaglio" class="scheda"><p class="nota">Clicca un'esecuzione per vedere richiesta e risposta.</p></div>
-    </div>
-  </section>
-
-  <section id="richieste" class="vista" hidden>
-    <div class="barra">
-      <label>Serie <select id="ric-serie"><option value="1">Prima serie</option><option value="2">Seconda serie</option></select></label>
-    </div>
-    <div id="elenco-richieste"></div>
-  </section>
-
-  <section id="esegui" class="vista" hidden>
-    <form id="modulo">
-      <div class="barra">
-        <label>Serie <select name="serie" id="es-serie"><option value="1">Prima serie</option><option value="2">Seconda serie</option></select></label>
-        <button type="button" id="preset-demo">Demo (4 richieste)</button>
-        <button type="button" id="preset-tutto">Tutte le richieste</button>
+  <main>
+    <!-- ============================================================ panoramica -->
+    <section id="home" class="vista">
+      <header class="testata">
+        <h1>Panoramica</h1>
+        <p>Banco di prova della tesi: Qwen3.6-35B-A3B su DGX Spark a confronto con Claude Opus 5.5.
+          Puoi consultare i risultati della tesi e ripetere le prove con il tuo LLM locale o con altri fornitori.</p>
+      </header>
+      <div class="griglia-stato" id="home-stato"></div>
+      <div class="azioni-rapide">
+        <button class="azione" data-vai="esegui" data-preset="demo">
+          <b>Prova una demo</b><span>4 richieste, una per categoria a verifica automatica</span></button>
+        <button class="azione" data-vai="modelli">
+          <b>Aggiungi un modello</b><span>LLM locale, OpenAI, Gemini, OpenRouter, Anthropic e altri</span></button>
+        <button class="azione" data-vai="risultati">
+          <b>Sfoglia i risultati</b><span>Ogni risposta con la verifica automatica</span></button>
       </div>
-      <fieldset>
-        <legend>Configurazioni</legend>
-        <div id="es-conf" class="scelte"></div>
-      </fieldset>
-      <fieldset>
-        <legend>Richieste <span class="nota">(nessuna selezionata = tutte)</span></legend>
-        <div id="es-ric" class="scelte"></div>
-      </fieldset>
-      <div class="barra">
-        <label>Ripetizioni <input type="number" name="ripetizioni" min="1" max="10" placeholder="come nella tesi"></label>
-        <label>Server locale <input type="text" name="server" id="es-server" size="32" placeholder="http://localhost:8000"></label>
-        <label class="check"><input type="checkbox" name="cloud_api"> API Anthropic vere (serve ANTHROPIC_API_KEY)</label>
+      <div class="due">
+        <div class="card"><h2>Prima serie <small>24 richieste</small></h2><div id="home-serie-1" class="barre"></div></div>
+        <div class="card"><h2>Seconda serie <small>20 richieste più difficili</small></h2><div id="home-serie-2" class="barre"></div></div>
       </div>
-      <div class="barra">
-        <button type="submit" class="primario" id="avvia">Avvia</button>
-        <button type="button" id="ferma" disabled>Ferma</button>
-        <span id="es-stato" class="nota"></span>
-      </div>
-    </form>
-    <p class="nota">Senza server locale raggiungibile le configurazioni locali vengono saltate; quelle cloud rileggono le risposte salvate, senza chiave API.</p>
-    <pre id="log"></pre>
-    <button id="apri-risultati" hidden>Apri i risultati di questa esecuzione</button>
-  </section>
+      <p class="nota">Percentuale di risposte corrette sulle richieste a verifica automatica (conoscenza, ragionamento,
+        classificazione, estrazione). Riassunti e codice sono valutati a parte, con i test e la valutazione alla cieca:
+        i dati completi sono in Tabelle della tesi.</p>
+    </section>
 
-  <section id="ambiente" class="vista" hidden>
-    <div class="barra">
-      <label>Server locale <input type="text" id="amb-server" size="32" placeholder="quello del file di config"></label>
-      <button id="controlla">Controlla</button>
+    <!-- ============================================================ esegui -->
+    <section id="esegui" class="vista" hidden>
+      <header class="testata">
+        <h1>Esegui test</h1>
+        <p>Scegli le richieste e i modelli, poi avvia. I risultati finiscono in <code>esecuzioni/</code>
+          e non toccano i dati della tesi.</p>
+      </header>
+
+      <div class="card">
+        <div class="card-titolo"><span class="passo">1</span><h2>Richieste</h2></div>
+        <div class="riga">
+          <div class="segmenti" id="es-serie">
+            <button data-v="1" class="attivo">Prima serie</button><button data-v="2">Seconda serie</button>
+          </div>
+          <span class="sep"></span>
+          <button class="btn piccolo" id="sel-demo">Demo (4)</button>
+          <button class="btn piccolo" id="sel-tutte">Tutte</button>
+          <button class="btn piccolo" id="sel-nessuna">Azzera</button>
+        </div>
+        <div class="riga" id="es-categorie"></div>
+        <div class="chips" id="es-ric"></div>
+        <p class="nota" id="es-ric-nota"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-titolo"><span class="passo">2</span><h2>Modelli</h2></div>
+        <div class="due">
+          <div>
+            <h3>Configurazioni della tesi</h3>
+            <div class="elenco-scelte" id="es-conf"></div>
+            <label class="interruttore">
+              <input type="checkbox" id="es-cloud-api"><span class="leva"></span>
+              <span><b>Interroga davvero Claude Opus 5.5</b>
+                <small id="es-cloud-api-nota">Altrimenti le configurazioni cloud rileggono le risposte salvate, senza chiave.</small></span>
+            </label>
+          </div>
+          <div>
+            <h3>I tuoi modelli</h3>
+            <div class="elenco-scelte" id="es-modelli"></div>
+            <div class="riga" id="es-modalita-riga">
+              <span class="nota">Modalità:</span>
+              <label class="spunta"><input type="checkbox" name="modalita" value="diretta" checked> diretta</label>
+              <label class="spunta"><input type="checkbox" name="modalita" value="pipeline"> pipeline</label>
+              <span class="nota">(la pipeline vale solo per classificazione ed estrazione)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-titolo"><span class="passo">3</span><h2>Avvio</h2></div>
+        <div class="riga">
+          <label class="campo-inline">Ripetizioni
+            <input type="number" id="es-rip" min="1" max="10" placeholder="predefinite"></label>
+          <span class="nota">Predefinite: come nella tesi (3 per il locale, 1 per il cloud) e 1 per i tuoi modelli.</span>
+        </div>
+        <div id="es-avvisi"></div>
+        <div class="riga avvio">
+          <div class="stima" id="es-stima"></div>
+          <button class="btn primario grande" id="avvia">Avvia</button>
+        </div>
+      </div>
+
+      <div class="card" id="lavoro" hidden>
+        <div class="card-titolo"><h2>Avanzamento</h2><span class="pill" id="lav-stato"></span></div>
+        <div class="progresso"><div id="lav-barra"></div></div>
+        <div class="riga lav-numeri" id="lav-numeri"></div>
+        <div class="riga">
+          <button class="btn" id="ferma">Ferma</button>
+          <button class="btn primario" id="apri-risultati" hidden>Vedi i risultati</button>
+        </div>
+        <details id="lav-dettagli"><summary>Registro dell'esecuzione</summary><pre id="log"></pre></details>
+      </div>
+    </section>
+
+    <!-- ============================================================ risultati -->
+    <section id="risultati" class="vista" hidden>
+      <header class="testata">
+        <h1>Risultati</h1>
+        <p>Le serie della tesi e le esecuzioni lanciate da qui. Clicca una riga per vedere richiesta, risposta e verifica.</p>
+      </header>
+      <div class="barra-filtri card">
+        <label class="campo largo">File<select id="fonte"></select></label>
+        <label class="campo">Configurazione<select id="f-conf"></select></label>
+        <label class="campo">Categoria<select id="f-cat"></select></label>
+        <label class="campo">Esito<select id="f-esito">
+          <option value="">tutti</option><option value="si">corrette</option>
+          <option value="no">non corrette</option><option value="nv">valutate a parte</option></select></label>
+        <label class="campo">Cerca<input type="search" id="f-testo" placeholder="ID o testo della risposta"></label>
+        <button class="btn pericolo piccolo" id="elimina-fonte" hidden>Elimina file</button>
+      </div>
+      <div class="schede-conf" id="riepilogo"></div>
+      <p class="nota">Valori mediani. Le risposte cloud rilette da file non hanno tempi; i loro token sono stimati.</p>
+      <div class="esplora">
+        <div class="card senza-pad elenco"><div id="elenco"></div></div>
+        <div class="card dettaglio" id="dettaglio"><div class="vuoto">Seleziona un'esecuzione dall'elenco.</div></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ modelli e chiavi -->
+    <section id="modelli" class="vista" hidden>
+      <header class="testata">
+        <h1>Modelli e chiavi</h1>
+        <p>Collega il tuo LLM locale e i fornitori cloud, poi aggiungi i modelli da mettere alla prova.
+          Le chiavi restano su questo computer, nel file <code>impostazioni.json</code> escluso da git.</p>
+      </header>
+
+      <div class="card" id="card-locale"></div>
+
+      <div class="titolo-sezione"><h2>Fornitori cloud</h2></div>
+      <div class="griglia-fornitori" id="fornitori"></div>
+
+      <div class="titolo-sezione">
+        <h2>I tuoi modelli</h2>
+        <button class="btn primario" id="nuovo-modello">+ Aggiungi modello</button>
+      </div>
+      <div class="card senza-pad" id="miei-modelli"></div>
+
+      <div class="titolo-sezione"><h2>Ambiente</h2></div>
+      <div class="card" id="ambiente"></div>
+    </section>
+
+    <!-- ============================================================ tabelle -->
+    <section id="tabelle" class="vista" hidden>
+      <header class="testata">
+        <h1>Tabelle della tesi</h1>
+        <p>Le tabelle del Capitolo 6, generate dai file dei risultati salvati nel repository.</p>
+      </header>
+      <div class="riga">
+        <div class="segmenti" id="tab-serie">
+          <button data-v="1" class="attivo">Prima serie</button><button data-v="2">Seconda serie</button>
+        </div>
+        <span class="sep"></span>
+        <button class="btn" id="rigenera">Rigenera dai risultati</button>
+      </div>
+      <div id="tabelle-md" class="card md"></div>
+    </section>
+
+    <!-- ============================================================ richieste -->
+    <section id="richieste" class="vista" hidden>
+      <header class="testata">
+        <h1>Richieste</h1>
+        <p>Le richieste delle due serie con le risposte attese e i criteri di verifica.</p>
+      </header>
+      <div class="riga">
+        <div class="segmenti" id="ric-serie">
+          <button data-v="1" class="attivo">Prima serie</button><button data-v="2">Seconda serie</button>
+        </div>
+        <span class="sep"></span>
+        <input type="search" id="ric-cerca" placeholder="Cerca nelle richieste">
+      </div>
+      <div class="riga" id="ric-categorie"></div>
+      <div id="elenco-richieste"></div>
+    </section>
+  </main>
+</div>
+
+<!-- finestra per aggiungere o modificare un modello -->
+<dialog id="dlg-modello">
+  <form id="form-modello" novalidate>
+    <h2 id="dlg-titolo">Aggiungi modello</h2>
+    <label class="campo">Fornitore<select name="fornitore" id="m-fornitore"></select></label>
+    <p class="nota" id="m-fornitore-nota"></p>
+    <label class="campo">Modello
+      <span class="con-bottone">
+        <input name="modello" id="m-modello" list="m-elenco" autocomplete="off"
+               placeholder="identificativo del modello presso il fornitore">
+        <button type="button" class="btn" id="m-carica">Carica elenco</button>
+      </span>
+    </label>
+    <datalist id="m-elenco"></datalist>
+    <p class="nota" id="m-elenco-nota"></p>
+    <label class="campo">Nome da mostrare<input name="nome" id="m-nome" maxlength="40"></label>
+    <div class="due stretto">
+      <label class="campo">Temperatura<input name="temperatura" type="number" step="0.1" min="0" max="2" placeholder="del fornitore"></label>
+      <label class="campo">Token massimi in uscita<input name="max_token" type="number" min="16" max="200000"></label>
     </div>
-    <div id="stato-ambiente"></div>
-  </section>
-</main>
+    <div class="due stretto solo-locale">
+      <label class="campo">Ragionamento (Qwen su vLLM)
+        <select name="thinking"><option value="">non specificato</option><option value="false">disattivato</option><option value="true">attivato</option></select></label>
+      <label class="campo">Costo orario in €<input name="costo_orario_eur" type="number" step="0.0001" min="0" placeholder="facoltativo"></label>
+    </div>
+    <div class="due stretto solo-cloud">
+      <label class="campo">Prezzo ingresso ($ per M token)<input name="prezzo_ingresso" type="number" step="0.01" min="0" placeholder="facoltativo"></label>
+      <label class="campo">Prezzo uscita ($ per M token)<input name="prezzo_uscita" type="number" step="0.01" min="0" placeholder="facoltativo"></label>
+    </div>
+    <div id="m-prova-esito"></div>
+    <div class="piede-dialogo">
+      <button type="button" class="btn" id="m-prova">Prova il modello</button>
+      <span class="sep"></span>
+      <button type="button" class="btn" id="m-annulla">Annulla</button>
+      <button type="submit" class="btn primario">Salva</button>
+    </div>
+  </form>
+</dialog>
 
+<div id="avvisi" aria-live="polite"></div>
 <script src="/static/app.js"></script>
 </body>
 </html>

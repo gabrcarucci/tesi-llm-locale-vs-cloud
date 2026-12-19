@@ -69,7 +69,7 @@ Le stesse cose si fanno da riga di comando, spiegate più sotto, oppure dal brow
 
 ## Interfaccia web
 
-Oltre alla riga di comando c'è una pagina web per consultare i risultati e lanciare i test dal browser. Backend e pagina partono insieme: `server.py` è un'applicazione FastAPI che espone le API e serve anche i file della cartella `web/` (HTML, CSS e JavaScript senza librerie esterne). Non c'è un frontend da compilare né un secondo server da avviare.
+Oltre alla riga di comando c'è una pagina web per consultare i risultati, collegare altri modelli e lanciare i test dal browser. Backend e pagina partono insieme: `server.py` è un'applicazione FastAPI che espone le API e serve anche i file della cartella `web/` (HTML, CSS e JavaScript senza librerie esterne). Non c'è un frontend da compilare né un secondo server da avviare.
 
 ### Avvio passo per passo
 
@@ -91,22 +91,7 @@ Oltre alla riga di comando c'è una pagina web per consultare i risultati e lanc
 
    `requirements.txt` comprende anche `fastapi` e `uvicorn`, necessari per la pagina.
 
-2. **(Facoltativo) Avviare il modello locale.** Serve solo per eseguire le configurazioni locali: tabelle, risultati e parte cloud funzionano anche senza. Sulla macchina con la GPU:
-
-   ```bash
-   vllm serve nvidia/Qwen3.6-35B-A3B-NVFP4 --port 8000 --max-model-len 32768
-   ```
-
-   Se vLLM gira su un'altra macchina (per esempio la DGX Spark in rete), basta conoscerne l'indirizzo, del tipo `http://192.168.1.20:8000`.
-
-3. **(Facoltativo) Impostare la chiave Anthropic**, solo se si vogliono interrogare davvero le API invece di rileggere le risposte salvate. Va impostata nello stesso terminale, prima di avviare il server:
-
-   ```bash
-   export ANTHROPIC_API_KEY=...           # Linux e macOS
-   $env:ANTHROPIC_API_KEY="..."           # Windows (PowerShell)
-   ```
-
-4. **Avviare il server:**
+2. **Avviare il server:**
 
    ```bash
    python server.py
@@ -114,9 +99,40 @@ Oltre alla riga di comando c'è una pagina web per consultare i risultati e lanc
 
    Nel terminale compare `Apri http://127.0.0.1:8080 nel browser`. Il server resta attivo finché non si preme `Ctrl+C`.
 
-5. **Aprire la pagina** all'indirizzo **http://127.0.0.1:8080**. Per prima cosa conviene guardare la sezione *Ambiente*: dice se le librerie ci sono, se il server vLLM risponde (si può provare un indirizzo diverso) e se la chiave è impostata.
+3. **Aprire la pagina** all'indirizzo **http://127.0.0.1:8080**. La *Panoramica* mostra subito se il modello locale risponde, quanti fornitori e modelli sono configurati e i risultati delle due serie della tesi.
 
-6. **Lanciare un test:** sezione *Esegui test* → pulsante *Demo* → scrivere l'indirizzo del server vLLM nel campo *Server locale* (vuoto = `http://localhost:8000`) → *Avvia*. L'avanzamento compare sotto il modulo; alla fine il pulsante *Apri i risultati di questa esecuzione* porta alla sezione *Risultati* con il file appena creato.
+4. **Collegare i modelli** nella sezione *Modelli e chiavi* (vedi sotto). Non è obbligatorio: senza nessun collegamento si possono comunque sfogliare i risultati ed eseguire le configurazioni cloud della tesi con le risposte salvate.
+
+5. **Lanciare un test:** sezione *Esegui test* → *Demo (4)* → *Avvia*. In alto si scelgono le richieste (anche per categoria), al centro le configurazioni della tesi e i propri modelli, in basso le ripetizioni; prima di partire la pagina dice quante esecuzioni farà e avvisa se qualcosa verrà saltato. Durante l'esecuzione compaiono barra di avanzamento, risposte corrette ed errate e il registro; alla fine *Vedi i risultati* apre il file appena creato.
+
+### Modelli e chiavi
+
+La sezione ha tre parti.
+
+**LLM locale.** L'indirizzo di un server con API compatibile OpenAI, con `/v1` finale. I pulsanti sotto il campo inseriscono gli indirizzi tipici:
+
+| Server | Avvio | Indirizzo |
+|---|---|---|
+| vLLM | `vllm serve <modello> --port 8000` | `http://localhost:8000/v1` |
+| Ollama | `ollama serve` (poi `ollama pull llama3.1:8b`) | `http://localhost:11434/v1` |
+| LM Studio | scheda *Developer* → *Start server* | `http://localhost:1234/v1` |
+| llama.cpp | `llama-server -m modello.gguf --port 8080` | `http://localhost:8080/v1` |
+
+Con llama.cpp sulla porta 8080 la pagina va avviata su un'altra porta (`python server.py --porta 9000`). *Verifica* interroga il server ed elenca i modelli che ha caricato; cliccandone uno lo si aggiunge ai propri modelli. Lo stesso indirizzo vale per le configurazioni locali della tesi, che funzionano solo se il server ha `nvidia/Qwen3.6-35B-A3B-NVFP4` (la pagina lo segnala). Se il server è su un'altra macchina basta il suo indirizzo, per esempio `http://192.168.1.20:8000/v1`. La chiave serve solo se il server è stato avviato con una (`vllm serve ... --api-key`).
+
+**Fornitori cloud.** OpenAI, Anthropic, Google Gemini, OpenRouter, Mistral, Groq, DeepSeek e un fornitore "altro compatibile OpenAI" con indirizzo libero (Together, Fireworks, Azure e simili). Per ognuno si incolla la chiave e si preme *Salva*: la pagina la prova subito chiedendo l'elenco dei modelli, senza consumare token. Il link *Ottieni una chiave* porta alla pagina del fornitore dove crearla. Una chiave già presente nell'ambiente (per esempio `OPENAI_API_KEY` esportata nel terminale prima di avviare il server) viene riconosciuta e indicata come tale; quella salvata dalla pagina ha la precedenza.
+
+**I tuoi modelli.** *+ Aggiungi modello* apre una finestra in cui si sceglie il fornitore e il modello (il pulsante *Carica elenco* propone quelli disponibili), il nome con cui comparirà nei risultati, la temperatura (vuota = quella predefinita del fornitore) e i token massimi in uscita. Facoltativi: i prezzi in dollari per milione di token, per avere il costo delle richieste, oppure per i modelli locali il costo orario della macchina. *Prova il modello* manda una richiesta brevissima e mostra la risposta, così si scopre subito se chiave e nome del modello sono giusti.
+
+In *Esegui test* i propri modelli compaiono accanto alle configurazioni della tesi e si possono provare in modalità diretta, pipeline o entrambe, sulle stesse richieste e con le stesse verifiche. Per i modelli aggiunti la ripetizione predefinita è una, per non moltiplicare i costi.
+
+Alcuni fornitori rifiutano parametri che altri accettano (per esempio certi modelli OpenAI non vogliono `temperature` o chiedono `max_completion_tokens` al posto di `max_tokens`): in quel caso il programma riprova senza il parametro rifiutato. Se invece la chiave è sbagliata o il modello non esiste, la configurazione viene interrotta subito con il messaggio del fornitore, invece di riprovare a vuoto.
+
+### Dove finiscono chiavi e risultati
+
+- Le chiavi e i modelli aggiunti stanno in `impostazioni.json`, nella cartella del repository, leggibile solo dal proprio utente ed escluso da git. La pagina non le mostra mai per intero (solo le ultime quattro cifre).
+- Ogni esecuzione dalla pagina crea in `esecuzioni/` due file: `web_serie<N>_<data>.jsonl` con i risultati e `.config.json` con la configurazione usata. Il secondo non contiene chiavi: il processo di test le riceve come variabili d'ambiente.
+- I file della tesi (`risultati.jsonl`, `risultati_difficili.jsonl`) non vengono mai toccati. Le esecuzioni fatte dalla pagina si possono eliminare dalla sezione *Risultati*.
 
 ### Opzioni del server
 
@@ -125,26 +141,28 @@ python server.py --porta 9000             # altra porta (predefinita 8080)
 python server.py --host 0.0.0.0           # raggiungibile da altri computer della rete
 ```
 
-La porta predefinita non è la 8000 perché di solito è occupata da vLLM. Con `--host 0.0.0.0` la pagina si apre dagli altri computer con `http://<IP di questa macchina>:8080`; chiunque la raggiunga però può lanciare esecuzioni, quindi va usato solo su una rete fidata.
+La porta predefinita non è la 8000 perché di solito è occupata da vLLM. Normalmente il server accetta solo richieste da questo computer. Con `--host 0.0.0.0` la pagina si apre anche dagli altri computer con `http://<IP di questa macchina>:8080`, ma chiunque la raggiunga può lanciare esecuzioni usando le chiavi salvate: va usato solo su una rete fidata e senza chiavi a pagamento configurate.
 
 ### Problemi frequenti
 
 - **`ModuleNotFoundError: No module named 'fastapi'`**: l'ambiente virtuale non è attivo oppure manca `pip install -r requirements.txt`.
-- **`address already in use`**: la porta 8080 è occupata, si avvia con `--porta` e un altro numero.
-- **Le configurazioni locali vengono saltate**: il server vLLM non risponde all'indirizzo indicato. Il log dell'esecuzione lo dice nella prima riga; si controlla l'indirizzo nella sezione *Ambiente*.
-- **Nella pagina compaiono tempi "–" per il cloud**: è normale in modalità replay, perché le risposte cloud sono state raccolte prima e non hanno tempi misurati.
+- **`address already in use`**: la porta 8080 è occupata (per esempio da llama.cpp), si avvia con `--porta` e un altro numero.
+- **LLM locale "non raggiungibile"**: il server non è avviato o l'indirizzo è sbagliato. Va scritto con `/v1` finale; con Ollama la porta è 11434.
+- **"chiave API non valida (401)"**: la chiave è scaduta, revocata o di un altro fornitore.
+- **"modello non trovato (404)"**: il nome del modello non esiste presso quel fornitore; *Carica elenco* mostra quelli disponibili.
+- **Le configurazioni locali della tesi vengono saltate o sbagliano tutto**: il server non risponde oppure non ha il modello della tesi. Per provare un altro modello locale lo si aggiunge tra i propri modelli.
+- **Nella pagina compaiono tempi "–" per il cloud della tesi**: è normale in modalità replay, perché le risposte cloud sono state raccolte prima e non hanno tempi misurati.
 
 ### Cosa contiene la pagina
 
-Cinque sezioni:
+- **Panoramica**: stato del modello locale, fornitori e modelli configurati, ultima esecuzione e percentuale di risposte corrette delle configurazioni della tesi.
+- **Esegui test**: scelta di richieste, configurazioni, propri modelli e ripetizioni, stima del numero di esecuzioni, avanzamento in tempo reale.
+- **Risultati**: si sceglie un file (i risultati della tesi oppure un'esecuzione fatta dopo) e si vede una scheda per configurazione con risposte corrette, durata, velocità e costo. Sotto c'è l'elenco delle esecuzioni, filtrabile per configurazione, categoria, esito e testo. Cliccando una riga si vedono la risposta del modello, l'esito delle verifiche, l'oggetto JSON letto dal programma, i singoli tentativi della pipeline e la richiesta con la risposta attesa.
+- **Modelli e chiavi**: LLM locale, fornitori cloud, propri modelli e controllo dell'ambiente (versione di Python e librerie).
+- **Tabelle della tesi**: le tabelle del Capitolo 6 per le due serie, con un pulsante per rigenerarle dai risultati salvati (come `python main.py tabelle`).
+- **Richieste**: il testo completo delle richieste delle due serie con risposte attese e criteri, con ricerca e filtro per categoria.
 
-- **Tabelle**: le tabelle del Capitolo 6 per le due serie, con un pulsante per rigenerarle dai risultati salvati (come `python main.py tabelle`).
-- **Risultati**: si sceglie un file (i risultati della tesi oppure un'esecuzione fatta dopo), si vede il riepilogo per configurazione e l'elenco delle esecuzioni, filtrabile per configurazione, categoria ed esito. Cliccando una riga si vedono la richiesta, la risposta attesa, la risposta del modello, l'oggetto JSON letto dal programma e l'esito delle verifiche; per la pipeline anche i singoli tentativi.
-- **Richieste**: il testo completo delle richieste delle due serie, con risposte attese e criteri.
-- **Esegui test**: si scelgono serie, configurazioni, richieste e ripetizioni e si lancia l'esecuzione. Il pulsante *Demo* seleziona le quattro richieste della demo. L'avanzamento compare in tempo reale e alla fine si aprono i risultati con un clic. Si può indicare l'indirizzo del server vLLM e, se serve, usare le API vere di Anthropic.
-- **Ambiente**: lo stesso controllo di `python main.py controlla`.
-
-Le esecuzioni lanciate dalla pagina passano da `main.py` con le stesse regole della riga di comando: scrivono in `esecuzioni/web_serie<N>_<data>.jsonl`, saltano le configurazioni locali se il server non risponde e non toccano i risultati della tesi. Ne può girare una alla volta.
+Le esecuzioni lanciate dalla pagina passano da `main.py` con le stesse regole della riga di comando: saltano i modelli che non possono partire (server spento, chiave mancante) dicendolo nel registro e non toccano i risultati della tesi. Ne può girare una alla volta. La pagina funziona anche da telefono e segue il tema chiaro o scuro del sistema.
 
 
 ## Cosa serve per cosa
@@ -178,8 +196,10 @@ Rilegge i risultati salvati (`risultati.jsonl` e `risultati_difficili.jsonl`), r
 Una prova breve: quattro richieste della prima serie (una di conoscenza, una di ragionamento, una di classificazione, una di estrazione), una ripetizione, tutte le configurazioni disponibili. Senza server locale l'uscita è questa:
 
 ```
-Server locale non raggiungibile (http://localhost:8000/v1): salto le configurazioni locali.
+Server locale non raggiungibile (http://localhost:8000/v1): salto le configurazioni di nvidia/Qwen3.6-35B-A3B-NVFP4.
+  Per il server locale: avvialo oppure indica l'indirizzo con --server http://IP:8000
 
+Esecuzioni previste: 6
 Cloud diretto    CON-1  #1 OK - chiamate=1
 Cloud diretto    RGN-1  #1 OK - chiamate=1
 Cloud diretto    CLA-1  #1 OK - chiamate=1
@@ -259,7 +279,7 @@ Per lo stesso motivo il replay non ha tempi di risposta del cloud: nelle tabelle
 
 `servizi` descrive come raggiungere ogni modello:
 
-- tipo `openai`: il server locale con API compatibile OpenAI. Campi: `base_url`, `modello`, `thinking` (ragionamento attivo o no), `temperatura`, `max_token`, `costo_orario_eur`;
+- tipo `openai`: un server con API compatibile OpenAI, nella tesi quello locale. Campi: `base_url`, `modello`, `thinking` (ragionamento attivo o no), `temperatura`, `max_token`, `costo_orario_eur`; facoltativo `api_key_env`, il nome della variabile d'ambiente con la chiave;
 - tipo `anthropic`: le API di Anthropic (richiede `ANTHROPIC_API_KEY`). Campi: `modello`, `effort`, `max_token`, prezzi;
 - tipo `replay`: rilegge le risposte da `file`; `stima_token_url` è il server usato per contare i token.
 
@@ -298,6 +318,7 @@ Ogni riga dei file `.jsonl` è un'esecuzione. I campi principali:
 |---|---|
 | `main.py` | punto di avvio: menu e comandi descritti sopra |
 | `server.py`, `web/` | interfaccia web (FastAPI e una pagina HTML senza dipendenze esterne) |
+| `impostazioni.py` | fornitori, chiavi e modelli aggiunti dall'interfaccia web |
 | `esegui_benchmark.py` | invio delle richieste, misure, pipeline di validazione, verifica delle risposte |
 | `analizza_risultati.py` | test del codice, foglio per la valutazione alla cieca, tabelle della prima serie |
 | `analizza_difficili.py` | tabelle e dettaglio degli errori della seconda serie |
@@ -319,4 +340,4 @@ Gli script si possono lanciare anche singolarmente, come nella tesi (`python ese
 
 I test sul codice eseguono il codice scritto dai modelli. Gira in un processo separato con un limite di 10 secondi, ma non in una sandbox: se si cambiano le richieste o i modelli conviene lanciarlo in un ambiente isolato.
 
-La sperimentazione è volutamente piccola (poche decine di richieste, un solo modello per parte) e i suoi limiti sono elencati nel paragrafo 6.9. Il programma è pensato per essere riusato: basta aggiungere richieste nei file JSON o cambiare modelli nei file di configurazione.
+La sperimentazione è volutamente piccola (poche decine di richieste, un solo modello per parte) e i suoi limiti sono elencati nel paragrafo 6.9. Il programma è pensato per essere riusato: si possono aggiungere richieste nei file JSON e provare altri modelli dalla sezione *Modelli e chiavi* dell'interfaccia web, oppure modificando i file di configurazione.

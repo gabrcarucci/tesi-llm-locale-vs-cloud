@@ -61,23 +61,58 @@ def somma(risposte: list[Risposta]) -> Risposta:
 
 
 # --------------------------------------------------------------------------- servizi
+def chiave_di(cfg, predefinita=None):
+    """Chiave API: variabile d'ambiente indicata nel servizio, poi valore nel servizio."""
+    return os.environ.get(cfg.get("api_key_env") or "") or cfg.get("api_key") or predefinita
+
+
+def _crea_con_ripiego(crea, params):
+    """Chiama l'API e, se il fornitore rifiuta un parametro opzionale, riprova senza.
+
+    Serve per i modelli aggiunti dall'interfaccia web: alcuni fornitori non accettano
+    temperature, stream_options o max_tokens (al posto del quale chiedono
+    max_completion_tokens). Le configurazioni della tesi non arrivano mai qui con errori.
+    """
+    for _ in range(4):
+        try:
+            return crea(**params)
+        except Exception as exc:
+            msg = str(exc).lower()
+            if getattr(exc, "status_code", None) != 400:
+                raise
+            if "max_tokens" in params and "max_completion_tokens" in msg:
+                params["max_completion_tokens"] = params.pop("max_tokens")
+            elif "temperature" in params and "temperature" in msg:
+                params.pop("temperature")
+            elif "stream_options" in params and "stream_options" in msg:
+                params.pop("stream_options")
+            else:
+                raise
+    return crea(**params)
+
+
 class ServizioOpenAI:
-    """Modello locale tramite l'interfaccia compatibile esposta da vLLM."""
+    """Modello con interfaccia compatibile OpenAI: vLLM locale della tesi, ma anche
+    Ollama, LM Studio, OpenAI, Gemini, OpenRouter e altri fornitori compatibili."""
 
     def __init__(self, cfg):
         from openai import OpenAI
         self.cfg = cfg
-        self.client = OpenAI(base_url=cfg["base_url"], api_key=cfg.get("api_key", "EMPTY"), timeout=90, max_retries=0)
+        self.client = OpenAI(base_url=cfg["base_url"], api_key=chiave_di(cfg, "EMPTY"),
+                             timeout=cfg.get("timeout", 90), max_retries=0)
 
     def genera(self, sistema, messaggi, schema=None) -> Risposta:
         msgs = ([{"role": "system", "content": sistema}] if sistema else []) + messaggi
-        extra = {"chat_template_kwargs": {"enable_thinking": bool(self.cfg.get("thinking", False))}}
+        params = dict(model=self.cfg["modello"], messages=msgs, stream=True,
+                      stream_options={"include_usage": True})
+        if self.cfg.get("temperatura", 0) is not None:
+            params["temperature"] = self.cfg.get("temperatura", 0)
+        params[self.cfg.get("param_max_token", "max_tokens")] = self.cfg.get("max_token", 2048)
+        if "thinking" in self.cfg:  # modelli Qwen serviti da vLLM: ragionamento attivo o no
+            params["extra_body"] = {"chat_template_kwargs": {"enable_thinking": bool(self.cfg["thinking"])}}
         t0 = time.perf_counter()
         t_primo, parti, usage = None, [], None
-        stream = self.client.chat.completions.create(
-            model=self.cfg["modello"], messages=msgs, stream=True,
-            temperature=self.cfg.get("temperatura", 0), max_tokens=self.cfg.get("max_token", 2048),
-            stream_options={"include_usage": True}, extra_body=extra)
+        stream = _crea_con_ripiego(self.client.chat.completions.create, params)
         for ev in stream:
             if ev.usage:
                 usage = ev.usage
@@ -98,11 +133,15 @@ class ServizioAnthropic:
     def __init__(self, cfg):
         import anthropic
         self.cfg = cfg
-        self.client = anthropic.Anthropic()
+        self.client = anthropic.Anthropic(api_key=chiave_di(cfg), timeout=cfg.get("timeout", 600))
 
     def genera(self, sistema, messaggi, schema=None) -> Risposta:
         kwargs = dict(model=self.cfg["modello"], max_tokens=self.cfg.get("max_token", 16000),
-                      messages=messaggi, output_config={"effort": self.cfg.get("effort", "medium")})
+                      messages=messaggi)
+        if self.cfg.get("effort"):
+            kwargs["output_config"] = {"effort": self.cfg["effort"]}
+        if self.cfg.get("temperatura") is not None:
+            kwargs["temperature"] = self.cfg["temperatura"]
         if sistema:
             kwargs["system"] = sistema
         t0 = time.perf_counter()
@@ -435,7 +474,8 @@ def esegui_pipeline(servizio, v, max_correzioni=2):
 def costo(cfg, r: Risposta):
     if "costo_orario_eur" in cfg:
         return None if r.durata is None else r.durata * cfg["costo_orario_eur"] / 3600
-    if r.token_in is None or r.token_out is None:
+    if r.token_in is None or r.token_out is None or cfg.get("prezzo_ingresso") is None \
+            or cfg.get("prezzo_uscita") is None:
         return None
     return (r.token_in * cfg["prezzo_ingresso"] + r.token_out * cfg["prezzo_uscita"]) / 1e6
 
@@ -464,54 +504,61 @@ def esegui(cfg, richieste, file_ris, solo=None, ids=None, ripetizioni=None):
             if e["esito"] == "ok":
                 fatti.add((e["configurazione"], e["id"], e["ripetizione"]))
 
-    for conf in cfg["configurazioni"]:
-        if solo and conf["nome"] not in solo:
-            continue
+    def da_fare(conf):
+        scfg = cfg["servizi"][conf["servizio"]]
+        rip = ripetizioni or scfg.get("ripetizioni", cfg["ripetizioni"])
+        return [(v, k) for v in richieste if not ids or v["id"] in ids
+                if conf["modalita"] != "pipeline" or v["categoria"] in ("classificazione", "estrazione")
+                for k in range(1, rip + 1) if (conf["nome"], v["id"], k) not in fatti]
+
+    scelte = [c for c in cfg["configurazioni"] if not solo or c["nome"] in solo]
+    print(f"Esecuzioni previste: {sum(len(da_fare(c)) for c in scelte)}", flush=True)
+    for conf in scelte:
         scfg = cfg["servizi"][conf["servizio"]]
         servizio = crea_servizio(scfg)
-        rip = ripetizioni or scfg.get("ripetizioni", cfg["ripetizioni"])
-        for v in richieste:
-            if ids and v["id"] not in ids:
-                continue
-            if conf["modalita"] == "pipeline" and v["categoria"] not in ("classificazione", "estrazione"):
-                continue
-            for k in range(1, rip + 1):
-                if (conf["nome"], v["id"], k) in fatti:
-                    continue
-                if isinstance(servizio, ServizioReplay):
-                    servizio.chiave = f"{v['id']}|{conf['modalita']}"
-                for tentativo in range(3):  # errori tecnici: ripetuti, non conteggiati
-                    try:
-                        if conf["modalita"] == "pipeline":
-                            r, n, finale, testi = esegui_pipeline(servizio, v, cfg["max_correzioni"])
-                        else:
-                            r, n, finale, testi = esegui_diretta(servizio, v)
+        for v, k in da_fare(conf):
+            if isinstance(servizio, ServizioReplay):
+                servizio.chiave = f"{v['id']}|{conf['modalita']}"
+            bloccante = None
+            for tentativo in range(3):  # errori tecnici: ripetuti, non conteggiati
+                try:
+                    if conf["modalita"] == "pipeline":
+                        r, n, finale, testi = esegui_pipeline(servizio, v, cfg["max_correzioni"])
+                    else:
+                        r, n, finale, testi = esegui_diretta(servizio, v)
+                    break
+                except Exception as exc:  # rete, limiti di utilizzo, ecc.
+                    if getattr(exc, "status_code", None) in (400, 401, 403, 404):
+                        bloccante = exc  # chiave errata, modello inesistente: inutile riprovare
                         break
-                    except Exception as exc:  # rete, limiti di utilizzo, ecc.
-                        print(f"  errore tecnico ({exc!r}), nuovo tentativo", file=sys.stderr)
-                        time.sleep(5)
-                else:
-                    continue
-                if r.esito != "ok":
-                    print(f"  {conf['nome']} {v['id']}#{k}: {r.esito} {r.errore}", file=sys.stderr)
-                    continue
-                ver = verifica(v, conf["modalita"], r.testo, finale)
-                vel_gen = (r.token_out / r.durata_generazione
-                           if r.token_out and r.durata_generazione and r.token_out >= 50 else None)
-                vel_tot = r.token_out / r.durata if r.token_out and r.durata else None
-                rec = {
-                    "configurazione": conf["nome"], "servizio": conf["servizio"], "modello": scfg["modello"],
-                    "modalita": conf["modalita"], "id": v["id"], "categoria": v["categoria"], "ripetizione": k,
-                    "istante": dt.datetime.now().isoformat(timespec="seconds"), "esito": r.esito,
-                    "ttft": r.ttft, "durata": r.durata, "token_in": r.token_in, "token_out": r.token_out,
-                    "token_stimati": r.token_stimati, "vel_generazione": vel_gen, "vel_complessiva": vel_tot,
-                    "chiamate": n, "costo": costo(scfg, r), "testo": r.testo, "testi": testi, **ver,
-                }
-                with file_ris.open("a", encoding="utf-8") as f:
-                    f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-                stato = "" if "corretta" not in ver else ("OK " if ver["corretta"] else "NO ")
-                tt = f"{r.durata:.2f}s" if r.durata is not None else "-"
-                print(f"{conf['nome']:16} {v['id']:6} #{k} {stato}{tt} chiamate={n}", flush=True)
+                    print(f"  errore tecnico ({exc!r}), nuovo tentativo", file=sys.stderr)
+                    time.sleep(5)
+            else:
+                continue
+            if bloccante is not None:
+                print(f"  {conf['nome']}: errore {bloccante.status_code} ({bloccante}), "
+                      "configurazione interrotta", file=sys.stderr, flush=True)
+                break
+            if r.esito != "ok":
+                print(f"  {conf['nome']} {v['id']}#{k}: {r.esito} {r.errore}", file=sys.stderr)
+                continue
+            ver = verifica(v, conf["modalita"], r.testo, finale)
+            vel_gen = (r.token_out / r.durata_generazione
+                       if r.token_out and r.durata_generazione and r.token_out >= 50 else None)
+            vel_tot = r.token_out / r.durata if r.token_out and r.durata else None
+            rec = {
+                "configurazione": conf["nome"], "servizio": conf["servizio"], "modello": scfg["modello"],
+                "modalita": conf["modalita"], "id": v["id"], "categoria": v["categoria"], "ripetizione": k,
+                "istante": dt.datetime.now().isoformat(timespec="seconds"), "esito": r.esito,
+                "ttft": r.ttft, "durata": r.durata, "token_in": r.token_in, "token_out": r.token_out,
+                "token_stimati": r.token_stimati, "vel_generazione": vel_gen, "vel_complessiva": vel_tot,
+                "chiamate": n, "costo": costo(scfg, r), "testo": r.testo, "testi": testi, **ver,
+            }
+            with file_ris.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            stato = "" if "corretta" not in ver else ("OK " if ver["corretta"] else "NO ")
+            tt = f"{r.durata:.2f}s" if r.durata is not None else "-"
+            print(f"{conf['nome']:16} {v['id']:6} #{k} {stato}{tt} chiamate={n}", flush=True)
 
 
 if __name__ == "__main__":

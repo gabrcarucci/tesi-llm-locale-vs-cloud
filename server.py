@@ -3,9 +3,10 @@
     pip install -r requirements.txt
     python server.py                 poi aprire http://127.0.0.1:8080
 
-Permette di consultare richieste, risultati e tabelle della tesi e di lanciare
-nuove esecuzioni. Le esecuzioni passano da main.py (stesso codice della riga di
-comando) e scrivono in esecuzioni/, senza toccare i dati della tesi.
+Permette di consultare richieste, risultati e tabelle della tesi, di configurare
+chiavi API e modelli (LLM locale, OpenAI, Anthropic, Gemini, OpenRouter, ...)
+e di lanciare nuove esecuzioni. Le esecuzioni passano da main.py (stesso codice
+della riga di comando) e scrivono in esecuzioni/, senza toccare i dati della tesi.
 """
 from __future__ import annotations
 
@@ -14,19 +15,20 @@ import datetime as dt
 import html
 import importlib.util
 import json
-import os
 import re
 import statistics
 import subprocess
 import sys
 import threading
+import time
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+import impostazioni as imp
 import main as avvio
 
 QUI = Path(__file__).resolve().parent
@@ -38,6 +40,26 @@ FONTI_TESI = {
 }
 
 app = FastAPI(title="LLM in locale e in cloud")
+
+# Con il server in ascolto solo su questa macchina si accettano soltanto richieste
+# indirizzate a localhost (contro il DNS rebinding). Le richieste che modificano
+# qualcosa devono avere l'intestazione X-Banco, che una pagina di un altro sito
+# non puo' aggiungere senza un permesso CORS che qui non viene concesso.
+HOST_CONSENTITI: set[str] | None = {"127.0.0.1", "localhost", "::1"}
+
+
+@app.middleware("http")
+async def protezione(request: Request, call_next):
+    host = (request.headers.get("host") or "").strip()
+    host = host[1:host.find("]")] if host.startswith("[") else host.split(":")[0]
+    if HOST_CONSENTITI is not None and host not in HOST_CONSENTITI:
+        return JSONResponse({"detail": "host non consentito"}, status_code=403)
+    if request.method not in ("GET", "HEAD") and request.headers.get("x-banco") != "1":
+        return JSONResponse({"detail": "richiesta non consentita"}, status_code=403)
+    risposta = await call_next(request)
+    if request.url.path.startswith("/static/"):
+        risposta.headers["Cache-Control"] = "no-cache"  # dopo un aggiornamento la pagina si ricarica giusta
+    return risposta
 
 
 def leggi_json(nome):
@@ -58,6 +80,27 @@ def richieste_per_id():
     return out
 
 
+def nomi_tesi() -> set[str]:
+    return {c["nome"] for s in avvio.SERIE.values() for c in leggi_json(s["config"])["configurazioni"]}
+
+
+def errore(exc: Exception) -> str:
+    """Messaggio leggibile dalle eccezioni delle librerie dei fornitori."""
+    msg = getattr(exc, "message", None) or str(exc) or exc.__class__.__name__
+    codice = getattr(exc, "status_code", None)
+    if codice == 401:
+        return "chiave API non valida o scaduta (401)"
+    if codice == 403:
+        return "accesso negato dal fornitore (403): " + msg[:200]
+    if codice == 404:
+        return "risorsa o modello non trovato (404): " + msg[:200]
+    if "Connection" in exc.__class__.__name__ or "connect" in msg.lower():
+        return "impossibile collegarsi al server: controlla l'indirizzo e che sia avviato"
+    if "Timeout" in exc.__class__.__name__:
+        return "il server non ha risposto in tempo"
+    return msg[:300]
+
+
 # ---------------------------------------------------------------- consultazione
 
 @app.get("/api/info")
@@ -65,26 +108,30 @@ def info():
     serie = {}
     for n, s in avvio.SERIE.items():
         cfg = leggi_json(s["config"])
-        serie[n] = {
-            "richieste": leggi_json(s["richieste"])["richieste"],
-            "configurazioni": [c["nome"] for c in cfg["configurazioni"]],
-            "indirizzo_locale": avvio.indirizzo_locale(cfg),
-        }
+        confs = []
+        for c in cfg["configurazioni"]:
+            sv = cfg["servizi"][c["servizio"]]
+            confs.append({
+                "nome": c["nome"], "modalita": c["modalita"], "servizio": c["servizio"],
+                "modello": sv["modello"], "locale": sv["tipo"] == "openai", "replay": sv["tipo"] == "replay",
+                "ripetizioni": sv.get("ripetizioni", cfg["ripetizioni"]),
+            })
+        serie[n] = {"richieste": leggi_json(s["richieste"])["richieste"], "configurazioni": confs,
+                    "ripetizioni": cfg["ripetizioni"]}
     return {"serie": serie, "richieste_demo": avvio.RICHIESTE_DEMO}
 
 
 @app.get("/api/stato")
-def stato(server: str | None = None):
-    if server and not re.match(r"^https?://[\w.\-:\[\]]+/?$", server):
-        raise HTTPException(400, "indirizzo non valido")
-    url = avvio.indirizzo_locale(avvio.carica_config("1", server))
-    ok, dettaglio = avvio.server_raggiungibile(url)
+def stato():
+    url = imp.base_url("locale") or "http://localhost:8000/v1"
+    ok, dettaglio = avvio.server_raggiungibile(url, imp.chiave("locale")[0])
+    modello_tesi = leggi_json("config.json")["servizi"]["locale"]["modello"]
     return {
         "python": sys.version.split()[0],
         "librerie": {lib: importlib.util.find_spec(lib) is not None for lib in ("openai", "anthropic")},
         "server": {"url": url, "raggiungibile": ok, "modelli": dettaglio if ok else [],
-                   "errore": None if ok else dettaglio},
-        "chiave_anthropic": bool(os.environ.get("ANTHROPIC_API_KEY")),
+                   "errore": None if ok else dettaglio,
+                   "modello_tesi": modello_tesi, "ha_modello_tesi": ok and modello_tesi in dettaglio},
     }
 
 
@@ -99,14 +146,34 @@ def file_di(fonte: str) -> Path:
     return p
 
 
+def etichetta(p: Path) -> str:
+    m = re.fullmatch(r"web_serie(\d)_(\d{8})_(\d{6})", p.stem)
+    if m:
+        d = dt.datetime.strptime(m.group(2) + m.group(3), "%Y%m%d%H%M%S")
+        return f"Esecuzione del {d:%d/%m %H:%M} – serie {m.group(1)}"
+    return p.name
+
+
 @app.get("/api/fonti")
 def fonti():
-    out = [{"id": k, "nome": nome, "righe": len(leggi_jsonl(p))} for k, (nome, p) in FONTI_TESI.items()]
+    out = [{"id": k, "nome": nome, "righe": len(leggi_jsonl(p)), "tesi": True}
+           for k, (nome, p) in FONTI_TESI.items()]
     if ESECUZIONI.exists():
         for p in sorted(ESECUZIONI.glob("*.jsonl"), key=lambda x: x.stat().st_mtime, reverse=True):
-            quando = dt.datetime.fromtimestamp(p.stat().st_mtime).strftime("%d/%m %H:%M")
-            out.append({"id": p.name, "nome": f"{p.name} ({quando})", "righe": len(leggi_jsonl(p))})
+            out.append({"id": p.name, "nome": etichetta(p), "righe": len(leggi_jsonl(p)), "tesi": False})
     return out
+
+
+@app.delete("/api/fonti/{fonte}")
+def elimina_fonte(fonte: str):
+    if fonte in FONTI_TESI:
+        raise HTTPException(400, "i risultati della tesi non si possono eliminare")
+    p = file_di(fonte)
+    if lavoro["stato"] == "in corso" and lavoro["file"] == p.name:
+        raise HTTPException(409, "esecuzione ancora in corso")
+    p.unlink()
+    p.with_suffix(".config.json").unlink(missing_ok=True)
+    return {"ok": True}
 
 
 def riepilogo(righe):
@@ -121,8 +188,9 @@ def riepilogo(righe):
     for conf, rs in per_conf.items():
         valutate = [r for r in rs if "corretta" in r]
         out.append({
-            "configurazione": conf, "esecuzioni": len(rs),
-            "valutate": len(valutate), "corrette": sum(1 for r in valutate if r["corretta"]),
+            "configurazione": conf, "modello": rs[0].get("modello"), "modalita": rs[0].get("modalita"),
+            "esecuzioni": len(rs), "valutate": len(valutate),
+            "corrette": sum(1 for r in valutate if r["corretta"]),
             "ttft": med([r.get("ttft") for r in rs]), "durata": med([r.get("durata") for r in rs]),
             "token_out": med([r.get("token_out") for r in rs]),
             "vel_generazione": med([r.get("vel_generazione") for r in rs]),
@@ -155,8 +223,8 @@ def md_in_html(testo: str) -> str:
             righe = [r for r in tabella if not re.fullmatch(r"\|[\s\-|:]+\|", r)]
             celle = [[html.escape(c.strip()) for c in r.strip("|").split("|")] for r in righe]
             corpo = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in celle[1:])
-            out.append("<table><thead><tr>" + "".join(f"<th>{c}</th>" for c in celle[0])
-                       + f"</tr></thead><tbody>{corpo}</tbody></table>")
+            out.append('<div class="tabella"><table><thead><tr>' + "".join(f"<th>{c}</th>" for c in celle[0])
+                       + f"</tr></thead><tbody>{corpo}</tbody></table></div>")
             tabella.clear()
 
     for riga in testo.splitlines():
@@ -203,18 +271,125 @@ def rigenera_tabelle():
     return {"ok": True}
 
 
+# ---------------------------------------------------------------- fornitori e chiavi
+
+class Fornitore(BaseModel):
+    api_key: str | None = None
+    base_url: str | None = None
+    rimuovi_chiave: bool = False
+
+
+@app.get("/api/fornitori")
+def fornitori():
+    return imp.stato_fornitori()
+
+
+@app.put("/api/fornitori/{fid}")
+def aggiorna_fornitore(fid: str, f: Fornitore):
+    try:
+        imp.aggiorna_fornitore(fid, f.api_key, f.base_url, f.rimuovi_chiave)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+    return next(x for x in imp.stato_fornitori() if x["id"] == fid)
+
+
+@app.get("/api/fornitori/{fid}/modelli")
+def modelli_fornitore(fid: str):
+    if fid not in imp.FORNITORI:
+        raise HTTPException(404, "fornitore sconosciuto")
+    if not imp.pronto(fid):
+        raise HTTPException(400, "configura prima la chiave o l'indirizzo")
+    try:
+        return {"modelli": imp.elenca_modelli_fornitore(fid)}
+    except Exception as exc:
+        raise HTTPException(502, errore(exc))
+
+
+# ---------------------------------------------------------------- modelli dell'utente
+
+class Modello(BaseModel):
+    nome: str
+    fornitore: str
+    modello: str
+    temperatura: float | None = 0
+    max_token: int | None = 2048
+    thinking: bool | None = None
+    prezzo_ingresso: float | None = None
+    prezzo_uscita: float | None = None
+    costo_orario_eur: float | None = None
+
+
+def con_fornitore(m):
+    f = imp.FORNITORI[m["fornitore"]]
+    return {**m, "nome_fornitore": f["nome"], "locale": f.get("locale", False), "pronto": imp.pronto(m["fornitore"])}
+
+
+@app.get("/api/modelli")
+def modelli():
+    return [con_fornitore(m) for m in imp.leggi()["modelli"]]
+
+
+@app.post("/api/modelli")
+def crea_modello(m: Modello):
+    try:
+        return con_fornitore(imp.salva_modello(m.model_dump(), nomi_tesi()))
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+
+
+@app.put("/api/modelli/{mid}")
+def modifica_modello(mid: str, m: Modello):
+    try:
+        return con_fornitore(imp.salva_modello(m.model_dump(), nomi_tesi(), mid))
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+    except KeyError:
+        raise HTTPException(404, "modello non trovato")
+
+
+@app.delete("/api/modelli/{mid}")
+def elimina_modello(mid: str):
+    try:
+        imp.elimina_modello(mid)
+    except KeyError:
+        raise HTTPException(404, "modello non trovato")
+    return {"ok": True}
+
+
+@app.post("/api/modelli/prova")
+def prova_modello(m: Modello):
+    """Una richiesta brevissima per verificare chiave, indirizzo e nome del modello."""
+    from esegui_benchmark import crea_servizio
+    try:
+        dati = imp.valida_modello(m.model_dump(), set(), [])
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+    if not imp.pronto(dati["fornitore"]):
+        raise HTTPException(400, "configura prima la chiave o l'indirizzo del fornitore")
+    s = imp.servizio_di({**dati, "id": "prova"}, con_chiave=True)
+    s["timeout"] = 60
+    try:
+        r = crea_servizio(s).genera(None, [{"role": "user", "content":
+                                            "Rispondi soltanto con la parola: pronto"}])
+    except Exception as exc:
+        raise HTTPException(502, errore(exc))
+    return {"testo": r.testo.strip()[:500], "durata": r.durata, "ttft": r.ttft,
+            "token_in": r.token_in, "token_out": r.token_out}
+
+
 # ---------------------------------------------------------------- esecuzioni
 
 class Richiesta(BaseModel):
     serie: str = "1"
     ids: list[str] = []
-    configurazioni: list[str] = []
+    configurazioni: list[str] = []      # configurazioni della tesi
+    modelli: list[str] = []             # id dei modelli aggiunti dall'utente
+    modalita: list[str] = ["diretta"]   # per i modelli dell'utente
     ripetizioni: int | None = None
-    server: str | None = None
     cloud_api: bool = False
 
 
-lavoro = {"stato": "fermo", "log": [], "file": None, "processo": None}
+lavoro = {"stato": "fermo", "log": [], "file": None, "processo": None, "inizio": None, "fine": None}
 blocco = threading.Lock()
 
 
@@ -224,48 +399,84 @@ def segui(proc):
     proc.wait()
     lavoro["stato"] = "completato" if proc.returncode == 0 else ("interrotto" if proc.returncode < 0 else "errore")
     lavoro["processo"] = None
+    lavoro["fine"] = time.time()
+
+
+def componi_config(r: Richiesta) -> dict:
+    """Configurazione dell'esecuzione: quelle della tesi scelte piu' i modelli dell'utente.
+
+    Il file non contiene chiavi: i servizi indicano solo il nome della variabile
+    d'ambiente, che il processo di test riceve da ambiente_con_chiavi().
+    """
+    cfg = avvio.carica_config(r.serie, imp.base_url("locale") or None, r.cloud_api)
+    cfg["configurazioni"] = [c for c in cfg["configurazioni"] if c["nome"] in r.configurazioni]
+    for s in cfg["servizi"].values():
+        if s["tipo"] == "openai":  # server locale della tesi, con l'eventuale chiave del server
+            s.update(locale=True, api_key_env=imp.FORNITORI["locale"]["env"])
+    dati = imp.leggi()
+    per_id = {m["id"]: m for m in dati["modelli"]}
+    for mid in r.modelli:
+        m = per_id[mid]
+        nome = imp.nome_servizio(m)
+        cfg["servizi"][nome] = {**imp.servizio_di(m, dati=dati), "ripetizioni": 1}
+        for mod in r.modalita:
+            suffisso = "diretto" if mod == "diretta" else "pipeline"
+            cfg["configurazioni"].append({"nome": f"{m['nome']} {suffisso}", "servizio": nome, "modalita": mod})
+    return cfg
 
 
 @app.post("/api/esegui")
 def esegui(r: Richiesta):
     if r.serie not in avvio.SERIE:
         raise HTTPException(400, "serie non valida")
-    cfg = leggi_json(avvio.SERIE[r.serie]["config"])
+    cfg_tesi = leggi_json(avvio.SERIE[r.serie]["config"])
     ids_validi = {v["id"] for v in leggi_json(avvio.SERIE[r.serie]["richieste"])["richieste"]}
-    conf_valide = {c["nome"] for c in cfg["configurazioni"]}
+    conf_valide = {c["nome"] for c in cfg_tesi["configurazioni"]}
+    modelli_validi = {m["id"] for m in imp.leggi()["modelli"]}
     if set(r.ids) - ids_validi or set(r.configurazioni) - conf_valide:
         raise HTTPException(400, "richieste o configurazioni non presenti nella serie")
+    if set(r.modelli) - modelli_validi:
+        raise HTTPException(400, "modello non trovato: ricarica la pagina")
+    if not set(r.modalita) <= {"diretta", "pipeline"} or (r.modelli and not r.modalita):
+        raise HTTPException(400, "scegli almeno una modalità per i tuoi modelli")
+    if not r.configurazioni and not r.modelli:
+        raise HTTPException(400, "scegli almeno una configurazione o un modello")
     if r.ripetizioni is not None and not 1 <= r.ripetizioni <= 10:
         raise HTTPException(400, "ripetizioni tra 1 e 10")
-    if r.server and not re.match(r"^https?://[\w.\-:\[\]]+/?$", r.server):
-        raise HTTPException(400, "indirizzo del server non valido")
+    if r.cloud_api and not imp.chiave("anthropic")[0]:
+        raise HTTPException(400, "per le API vere di Anthropic serve la chiave: aggiungila in Modelli e chiavi")
 
     with blocco:
         if lavoro["stato"] == "in corso":
             raise HTTPException(409, "c'è già un'esecuzione in corso")
         ESECUZIONI.mkdir(exist_ok=True)
-        nome = f"web_serie{r.serie}_{dt.datetime.now():%Y%m%d_%H%M%S}.jsonl"
+        base = f"web_serie{r.serie}_{dt.datetime.now():%Y%m%d_%H%M%S}"
+        file_cfg = ESECUZIONI / f"{base}.config.json"
+        file_cfg.write_text(json.dumps(componi_config(r), ensure_ascii=False, indent=2), "utf-8")
         cmd = [sys.executable, "-u", str(QUI / "main.py"), "esegui", "--serie", r.serie,
-               "--output", str(ESECUZIONI / nome)]
+               "--config", str(file_cfg), "--output", str(ESECUZIONI / f"{base}.jsonl")]
         for i in r.ids:
             cmd += ["--id", i]
-        for c in r.configurazioni:
-            cmd += ["--solo", c]
         if r.ripetizioni:
             cmd += ["--ripetizioni", str(r.ripetizioni)]
-        if r.server:
-            cmd += ["--server", r.server]
-        if r.cloud_api:
-            cmd.append("--cloud-api")
-        proc = subprocess.Popen(cmd, cwd=QUI, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        lavoro.update(stato="in corso", log=[], file=nome, processo=proc)
+        proc = subprocess.Popen(cmd, cwd=QUI, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                                env=imp.ambiente_con_chiavi())
+        lavoro.update(stato="in corso", log=[], file=f"{base}.jsonl", processo=proc,
+                      inizio=time.time(), fine=None)
         threading.Thread(target=segui, args=(proc,), daemon=True).start()
-    return {"file": nome}
+    return {"file": lavoro["file"]}
 
 
 @app.get("/api/lavoro")
 def stato_lavoro():
-    return {"stato": lavoro["stato"], "log": lavoro["log"][-300:], "file": lavoro["file"]}
+    log = lavoro["log"]
+    totale = next((int(m.group(1)) for x in log if (m := re.match(r"Esecuzioni previste: (\d+)", x))), None)
+    fatte = sum(1 for x in log if re.search(r" #\d+ .*chiamate=\d+$", x) or re.match(r"  \S.*#\d+: ", x))
+    fine = lavoro["fine"] or time.time()
+    return {"stato": lavoro["stato"], "log": log[-400:], "file": lavoro["file"], "totale": totale,
+            "fatte": fatte, "corrette": sum(1 for x in log if re.search(r" #\d+ OK ", x)),
+            "errate": sum(1 for x in log if re.search(r" #\d+ NO ", x)),
+            "secondi": round(fine - lavoro["inizio"]) if lavoro["inizio"] else None}
 
 
 @app.post("/api/lavoro/ferma")
@@ -283,7 +494,7 @@ app.mount("/static", StaticFiles(directory=QUI / "web"), name="static")
 
 @app.get("/")
 def pagina():
-    return FileResponse(QUI / "web" / "index.html")
+    return FileResponse(QUI / "web" / "index.html", headers={"Cache-Control": "no-cache"})
 
 
 if __name__ == "__main__":
@@ -292,5 +503,10 @@ if __name__ == "__main__":
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--porta", type=int, default=8080)
     a = ap.parse_args()
-    print(f"Apri http://{a.host}:{a.porta} nel browser (Ctrl+C per fermare)")
+    if a.host not in ("127.0.0.1", "localhost", "::1"):
+        HOST_CONSENTITI = None
+        print("Attenzione: la pagina è raggiungibile da altri computer della rete, che potranno "
+              "usare le chiavi API salvate e avviare esecuzioni.")
+    print(f"Apri http://{'127.0.0.1' if a.host in ('0.0.0.0', '::') else a.host}:{a.porta} "
+          "nel browser (Ctrl+C per fermare)")
     uvicorn.run(app, host=a.host, port=a.porta, log_level="warning")

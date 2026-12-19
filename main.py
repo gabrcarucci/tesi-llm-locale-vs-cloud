@@ -38,14 +38,20 @@ SERIE = {
 RICHIESTE_DEMO = ["CON-1", "RGN-1", "CLA-1", "EST-1"]
 
 
-def carica_config(serie, server=None, cloud_api=False):
-    cfg = json.loads((QUI / SERIE[serie]["config"]).read_text("utf-8"))
+def radice(url):
+    """http://host:8000/v1 -> http://host:8000"""
+    url = url.rstrip("/")
+    return url[:-3] if url.endswith("/v1") else url
+
+
+def carica_config(serie, server=None, cloud_api=False, percorso=None):
+    cfg = json.loads(Path(percorso or QUI / SERIE[serie]["config"]).read_text("utf-8"))
     for s in cfg["servizi"].values():
         if server:
-            if "base_url" in s:
-                s["base_url"] = server.rstrip("/") + "/v1"
+            if "base_url" in s and not s.get("api_key_env"):  # solo i servizi locali della tesi
+                s["base_url"] = radice(server) + "/v1"
             if "stima_token_url" in s:
-                s["stima_token_url"] = server.rstrip("/")
+                s["stima_token_url"] = radice(server)
     if cloud_api:
         for c in cfg["configurazioni"]:
             if c["servizio"] == "cloud_replay":
@@ -55,34 +61,64 @@ def carica_config(serie, server=None, cloud_api=False):
 
 def indirizzo_locale(cfg):
     for s in cfg["servizi"].values():
-        if s["tipo"] == "openai":
+        if s["tipo"] == "openai" and not s.get("api_key_env"):
             return s["base_url"]
     return None
 
 
-def server_raggiungibile(base_url):
+def server_raggiungibile(base_url, api_key=None):
     try:
-        with urllib.request.urlopen(base_url.rstrip("/") + "/models", timeout=3) as r:
+        req = urllib.request.Request(base_url.rstrip("/") + "/models")
+        if api_key:
+            req.add_header("Authorization", f"Bearer {api_key}")
+        with urllib.request.urlopen(req, timeout=3) as r:
             modelli = [m["id"] for m in json.load(r).get("data", [])]
         return True, modelli
     except Exception as exc:
         return False, str(exc)
 
 
+def e_locale(s):
+    """Servizio su un server locale: va controllato che risponda prima di partire."""
+    return s["tipo"] == "openai" and (s.get("locale") or not s.get("api_key_env"))
+
+
 def prepara(cfg, cloud_api):
     """Toglie le configurazioni che non possono partire e lo dice, invece di fallire a meta'."""
-    url = indirizzo_locale(cfg)
-    ok, info = server_raggiungibile(url) if url else (False, "nessun server locale nel file")
-    if not ok:
-        print(f"Server locale non raggiungibile ({url}): salto le configurazioni locali.")
-        print("  Per usarlo: avvia vLLM oppure indica l'indirizzo con --server http://IP:8000\n")
-        tipi_locali = {n for n, s in cfg["servizi"].items() if s["tipo"] == "openai"}
-        cfg["configurazioni"] = [c for c in cfg["configurazioni"] if c["servizio"] not in tipi_locali]
-        # senza server i token delle risposte cloud non si possono stimare
-        for s in cfg["servizi"].values():
-            s.pop("stima_token_url", None)
     if cloud_api and not os.environ.get("ANTHROPIC_API_KEY"):
         sys.exit("Con --cloud-api serve la variabile ANTHROPIC_API_KEY.")
+    usati = {c["servizio"] for c in cfg["configurazioni"]}
+    esclusi, controllati = set(), {}
+    for nome in sorted(usati):
+        s = cfg["servizi"][nome]
+        env = s.get("api_key_env") or ("ANTHROPIC_API_KEY" if s["tipo"] == "anthropic" else "")
+        chiave = os.environ.get(env)
+        if e_locale(s):
+            url = s["base_url"]
+            if url not in controllati:
+                controllati[url] = server_raggiungibile(url, chiave)
+            ok, info = controllati[url]
+            if not ok:
+                esclusi.add(nome)
+                print(f"Server locale non raggiungibile ({url}): salto le configurazioni di {s['modello']}.")
+            elif s["modello"] not in info:
+                print(f"Attenzione: il server {url} non elenca il modello {s['modello']} "
+                      f"(disponibili: {', '.join(info) or 'nessuno'}).")
+        elif s["tipo"] in ("openai", "anthropic") and not chiave and s.get("chiave_obbligatoria", True):
+            esclusi.add(nome)
+            print(f"Manca la chiave {env}: salto le configurazioni di {s['modello']}.")
+    if any(not ok for ok, _ in controllati.values()):
+        print("  Per il server locale: avvialo oppure indica l'indirizzo con --server http://IP:8000\n")
+    cfg["configurazioni"] = [c for c in cfg["configurazioni"] if c["servizio"] not in esclusi]
+    # senza il server della tesi i token delle risposte cloud non si possono stimare
+    for s in cfg["servizi"].values():
+        url = s.get("stima_token_url")
+        if url:
+            v1 = url + "/v1"
+            if v1 not in controllati:
+                controllati[v1] = server_raggiungibile(v1)
+            if not controllati[v1][0]:
+                s.pop("stima_token_url")
     if not cfg["configurazioni"]:
         sys.exit("Nessuna configurazione eseguibile.")
     return cfg
@@ -166,7 +202,7 @@ def cmd_demo(a):
 
 
 def cmd_esegui(a):
-    cfg = prepara(carica_config(a.serie, a.server, a.cloud_api), a.cloud_api)
+    cfg = prepara(carica_config(a.serie, a.server, a.cloud_api, a.config), a.cloud_api)
     if a.output:
         file_ris = Path(a.output).resolve()
     else:
@@ -220,6 +256,7 @@ def main():
             p.add_argument("--solo", action="append", help="solo questa configurazione (ripetibile)")
             p.add_argument("--ripetizioni", type=int)
             p.add_argument("--output", help="file dei risultati; se esiste, riprende da dove si era fermato")
+            p.add_argument("--config", help="file di configurazione alternativo (lo usa l'interfaccia web)")
 
     argomenti = sys.argv[1:] or menu()
     if argomenti is None:

@@ -5,3 +5,5 @@ __pycache__/
 .env
 .~lock.*#
 esecuzioni/
+impostazioni.json
+impostazioni.tmp

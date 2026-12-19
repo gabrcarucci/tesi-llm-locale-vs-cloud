@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM in locale e in cloud</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>LLM in locale e in cloud</h1>
+  <p class="sotto">Banco di prova della tesi – Qwen3.6-35B-A3B su DGX Spark contro Claude Opus 5.5</p>
+  <nav>
+    <button data-vista="panoramica" class="attivo">Tabelle</button>
+    <button data-vista="risultati">Risultati</button>
+    <button data-vista="richieste">Richieste</button>
+    <button data-vista="esegui">Esegui test</button>
+    <button data-vista="ambiente">Ambiente</button>
+  </nav>
+</header>
+
+<main>
+  <section id="panoramica" class="vista">
+    <div class="barra">
+      <label>Serie <select id="tab-serie"><option value="1">Prima serie</option><option value="2">Seconda serie</option></select></label>
+      <button id="rigenera">Rigenera dai risultati</button>
+      <span id="rigenera-esito" class="nota"></span>
+    </div>
+    <p class="nota">Tabelle del Capitolo 6, generate dai file dei risultati salvati nel repository.</p>
+    <div id="tabelle" class="md"></div>
+  </section>
+
+  <section id="risultati" class="vista" hidden>
+    <div class="barra">
+      <label>File <select id="fonte"></select></label>
+      <label>Configurazione <select id="f-conf"><option value="">tutte</option></select></label>
+      <label>Categoria <select id="f-cat"><option value="">tutte</option></select></label>
+      <label>Esito <select id="f-esito">
+        <option value="">tutti</option><option value="si">corrette</option>
+        <option value="no">non corrette</option><option value="nv">non valutate qui</option>
+      </select></label>
+    </div>
+    <h2>Riepilogo per configurazione</h2>
+    <p class="nota">Valori mediani. Le risposte cloud rilette da file non hanno tempi. Riassunti e codice sono valutati a parte (Tabelle).</p>
+    <div id="riepilogo"></div>
+    <h2>Esecuzioni <span id="conteggio" class="nota"></span></h2>
+    <div class="due-colonne">
+      <div id="elenco"></div>
+      <div id="dettaglio" class="scheda"><p class="nota">Clicca un'esecuzione per vedere richiesta e risposta.</p></div>
+    </div>
+  </section>
+
+  <section id="richieste" class="vista" hidden>
+    <div class="barra">
+      <label>Serie <select id="ric-serie"><option value="1">Prima serie</option><option value="2">Seconda serie</option></select></label>
+    </div>
+    <div id="elenco-richieste"></div>
+  </section>
+
+  <section id="esegui" class="vista" hidden>
+    <form id="modulo">
+      <div class="barra">
+        <label>Serie <select name="serie" id="es-serie"><option value="1">Prima serie</option><option value="2">Seconda serie</option></select></label>
+        <button type="button" id="preset-demo">Demo (4 richieste)</button>
+        <button type="button" id="preset-tutto">Tutte le richieste</button>
+      </div>
+      <fieldset>
+        <legend>Configurazioni</legend>
+        <div id="es-conf" class="scelte"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Richieste <span class="nota">(nessuna selezionata = tutte)</span></legend>
+        <div id="es-ric" class="scelte"></div>
+      </fieldset>
+      <div class="barra">
+        <label>Ripetizioni <input type="number" name="ripetizioni" min="1" max="10" placeholder="come nella tesi"></label>
+        <label>Server locale <input type="text" name="server" id="es-server" size="32" placeholder="http://localhost:8000"></label>
+        <label class="check"><input type="checkbox" name="cloud_api"> API Anthropic vere (serve ANTHROPIC_API_KEY)</label>
+      </div>
+      <div class="barra">
+        <button type="submit" class="primario" id="avvia">Avvia</button>
+        <button type="button" id="ferma" disabled>Ferma</button>
+        <span id="es-stato" class="nota"></span>
+      </div>
+    </form>
+    <p class="nota">Senza server locale raggiungibile le configurazioni locali vengono saltate; quelle cloud rileggono le risposte salvate, senza chiave API.</p>
+    <pre id="log"></pre>
+    <button id="apri-risultati" hidden>Apri i risultati di questa esecuzione</button>
+  </section>
+
+  <section id="ambiente" class="vista" hidden>
+    <div class="barra">
+      <label>Server locale <input type="text" id="amb-server" size="32" placeholder="quello del file di config"></label>
+      <button id="controlla">Controlla</button>
+    </div>
+    <div id="stato-ambiente"></div>
+  </section>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

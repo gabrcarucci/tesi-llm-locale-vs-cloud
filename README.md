@@ -37,7 +37,28 @@ python main.py
   5. Esecuzione completa, serie 2
 ```
 
-Le stesse cose si fanno da riga di comando, spiegate qui sotto.
+Le stesse cose si fanno da riga di comando, spiegate qui sotto, oppure dal browser con l'interfaccia web.
+
+
+## Interfaccia web
+
+```bash
+python server.py
+```
+
+poi si apre **http://127.0.0.1:8080** nel browser (`--porta` per cambiare porta). La porta predefinita non è la 8000 perché quella di solito è occupata da vLLM.
+
+La pagina ha cinque sezioni:
+
+- **Tabelle**: le tabelle del Capitolo 6 per le due serie, con un pulsante per rigenerarle dai risultati salvati (come `python main.py tabelle`).
+- **Risultati**: si sceglie un file (i risultati della tesi oppure un'esecuzione fatta dopo), si vede il riepilogo per configurazione e l'elenco delle esecuzioni, filtrabile per configurazione, categoria ed esito. Cliccando una riga si vedono la richiesta, la risposta attesa, la risposta del modello, l'oggetto JSON letto dal programma e l'esito delle verifiche; per la pipeline anche i singoli tentativi.
+- **Richieste**: il testo completo delle richieste delle due serie, con risposte attese e criteri.
+- **Esegui test**: si scelgono serie, configurazioni, richieste e ripetizioni e si lancia l'esecuzione. Il pulsante *Demo* seleziona le quattro richieste della demo. L'avanzamento compare in tempo reale e alla fine si aprono i risultati con un clic. Si può indicare l'indirizzo del server vLLM e, se serve, usare le API vere di Anthropic.
+- **Ambiente**: lo stesso controllo di `python main.py controlla`.
+
+Le esecuzioni lanciate dalla pagina passano da `main.py` con le stesse regole della riga di comando: scrivono in `esecuzioni/web_serie<N>_<data>.jsonl`, saltano le configurazioni locali se il server non risponde e non toccano i risultati della tesi. Ne può girare una alla volta.
+
+Il server ascolta solo su `127.0.0.1`. Con `--host 0.0.0.0` diventa raggiungibile dalla rete, ma chiunque arrivi alla pagina può lanciare esecuzioni: meglio farlo solo su una rete fidata.
 
 
 ## Cosa serve per cosa
@@ -190,6 +211,7 @@ Ogni riga dei file `.jsonl` è un'esecuzione. I campi principali:
 | File | Cosa contiene |
 |---|---|
 | `main.py` | punto di avvio: menu e comandi descritti sopra |
+| `server.py`, `web/` | interfaccia web (FastAPI e una pagina HTML senza dipendenze esterne) |
 | `esegui_benchmark.py` | invio delle richieste, misure, pipeline di validazione, verifica delle risposte |
 | `analizza_risultati.py` | test del codice, foglio per la valutazione alla cieca, tabelle della prima serie |
 | `analizza_difficili.py` | tabelle e dettaglio degli errori della seconda serie |

@@ -555,6 +555,26 @@ function disegnaLocale() {
   $("#loc-rimuovi")?.addEventListener("click", () => salvaFornitore("locale", { rimuovi_chiave: true }, "Chiave rimossa"));
 }
 
+$("#test-tutte").addEventListener("click", async () => {
+  const btn = $("#test-tutte"), out = $("#test-esito");
+  btn.disabled = true;
+  out.innerHTML = '<p class="nota">Test in corso…</p>';
+  try {
+    const r = await api("/api/connessioni/test", { method: "POST" });
+    const riga = (x) => {
+      const pill = x.stato === "ok" ? '<span class="pill ok">risponde</span>'
+        : x.stato === "errore" ? '<span class="pill ko">errore</span>' : '<span class="pill">non configurato</span>';
+      const det = x.stato === "ok" ? `${x.modelli} modelli · ${x.durata} s`
+        : x.stato === "errore" ? esc(x.errore) : "manca chiave o indirizzo";
+      return `<tr><td><b>${esc(x.nome)}</b>${x.url ? `<div class="sotto"><code>${esc(x.url)}</code></div>` : ""}</td><td>${pill}</td><td>${det}</td></tr>`;
+    };
+    out.innerHTML = `<div class="tabella"><table><thead><tr><th>Servizio</th><th>Esito</th><th>Dettaglio</th></tr></thead>
+      <tbody>${r.risultati.map(riga).join("")}</tbody></table></div>`;
+  } catch (e) {
+    out.innerHTML = `<div class="avviso ko">${esc(e.message)}</div>`;
+  } finally { btn.disabled = false; }
+});
+
 function etichettaChiave(f) {
   if (f.provenienza === "file") return `<span class="pill ok">chiave in .env ${esc(f.chiave)}</span>`;
   if (f.provenienza === "ambiente") return `<span class="pill ok">da ${esc(f.env)}</span>`;

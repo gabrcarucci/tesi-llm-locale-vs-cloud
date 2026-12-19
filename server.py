@@ -307,6 +307,29 @@ def modelli_fornitore(fid: str):
         raise HTTPException(502, errore(exc))
 
 
+@app.post("/api/connessioni/test")
+def test_connessioni():
+    """Prova tutti i fornitori configurati (locale compreso) e misura il tempo di risposta."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def prova(f):
+        fid = f["id"]
+        if not f["pronto"]:
+            return {"id": fid, "nome": f["nome"], "locale": f["locale"], "stato": "non_configurato"}
+        t0 = time.perf_counter()
+        try:
+            n = len(imp.elenca_modelli_fornitore(fid))
+            return {"id": fid, "nome": f["nome"], "locale": f["locale"], "stato": "ok", "modelli": n,
+                    "url": f["base_url"], "durata": round(time.perf_counter() - t0, 2)}
+        except Exception as exc:
+            return {"id": fid, "nome": f["nome"], "locale": f["locale"], "stato": "errore",
+                    "url": f["base_url"], "errore": errore(exc), "durata": round(time.perf_counter() - t0, 2)}
+
+    elenco = imp.stato_fornitori()
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        return {"risultati": list(ex.map(prova, elenco))}
+
+
 # ---------------------------------------------------------------- modelli dell'utente
 
 class Modello(BaseModel):

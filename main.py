@@ -232,7 +232,7 @@ def main():
     sub = ap.add_subparsers(dest="comando")
 
     p = sub.add_parser("controlla", help="controlla Python, librerie, server locale e chiave API")
-    p.add_argument("--server", help="indirizzo del server vLLM, es. http://192.168.1.20:8000")
+    p.add_argument("--server", help="indirizzo del server vLLM, es. http://<indirizzo>:8000")
     p.set_defaults(fn=cmd_controlla)
 
     p = sub.add_parser("tabelle", help="rigenera tabelle.md e tabelle_difficili.md")
@@ -241,7 +241,7 @@ def main():
     for nome, fn, aiuto in (("demo", cmd_demo, "prova breve su poche richieste"),
                             ("esegui", cmd_esegui, "esecuzione completa di una serie")):
         p = sub.add_parser(nome, help=aiuto)
-        p.add_argument("--server", help="indirizzo del server vLLM, es. http://192.168.1.20:8000")
+        p.add_argument("--server", help="indirizzo del server vLLM, es. http://<indirizzo>:8000")
         p.add_argument("--cloud-api", action="store_true",
                        help="interroga davvero le API di Anthropic invece di rileggere le risposte salvate")
         p.add_argument("--id", action="append", help="solo questa richiesta (ripetibile)")

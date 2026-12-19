@@ -77,7 +77,7 @@ cp .env.example .env          # Windows: copy .env.example .env
 e si completano solo le voci che servono, per esempio:
 
 ```
-LLM_LOCALE_URL=http://192.168.1.20:8000/v1
+LLM_LOCALE_URL=http://<indirizzo del server>:8000/v1
 ANTHROPIC_API_KEY=sk-ant-...
 ```
 
@@ -143,7 +143,7 @@ La sezione ha tre parti.
 | LM Studio | scheda *Developer* → *Start server* | `http://localhost:1234/v1` |
 | llama.cpp | `llama-server -m modello.gguf --port 8080` | `http://localhost:8080/v1` |
 
-Con llama.cpp sulla porta 8080 la pagina va avviata su un'altra porta (`python server.py --porta 9000`). *Verifica* interroga il server ed elenca i modelli che ha caricato; cliccandone uno lo si aggiunge ai propri modelli. Lo stesso indirizzo vale per le configurazioni locali della tesi, che funzionano solo se il server ha `nvidia/Qwen3.6-35B-A3B-NVFP4` (la pagina lo segnala). Se il server è su un'altra macchina basta il suo indirizzo, per esempio `http://192.168.1.20:8000/v1`. La chiave serve solo se il server è stato avviato con una (`vllm serve ... --api-key`).
+Con llama.cpp sulla porta 8080 la pagina va avviata su un'altra porta (`python server.py --porta 9000`). *Verifica* interroga il server ed elenca i modelli che ha caricato; cliccandone uno lo si aggiunge ai propri modelli. Lo stesso indirizzo vale per le configurazioni locali della tesi, che funzionano solo se il server ha `nvidia/Qwen3.6-35B-A3B-NVFP4` (la pagina lo segnala). Se il server è su un'altra macchina basta il suo indirizzo, per esempio `http://<indirizzo del server>:8000/v1`. La chiave serve solo se il server è stato avviato con una (`vllm serve ... --api-key`).
 
 **Fornitori cloud.** OpenAI, Anthropic, Google Gemini, OpenRouter, Mistral, Groq, DeepSeek e un fornitore "altro compatibile OpenAI" con indirizzo libero (Together, Fireworks, Azure e simili). Per ognuno si incolla la chiave e si preme *Salva*: la pagina la prova subito chiedendo l'elenco dei modelli, senza consumare token. Il link *Ottieni una chiave* porta alla pagina del fornitore dove crearla. La chiave viene scritta nel file `.env` (vedi [Il file `.env`](#il-file-env-indirizzi-e-chiavi)). Una chiave già presente nell'ambiente (per esempio `OPENAI_API_KEY` esportata nel terminale prima di avviare il server) viene riconosciuta e indicata come tale; salvandone una dalla pagina, vale quella salvata.
 
@@ -253,7 +253,7 @@ Esecuzione completa di una serie, con le stesse ripetizioni della tesi: tre per 
 
 ```bash
 python main.py esegui --serie 1
-python main.py esegui --serie 2 --server http://192.168.1.20:8000
+python main.py esegui --serie 2 --server http://<indirizzo>:8000
 python main.py esegui --serie 2 --solo "Locale diretto con ragionamento" --id CON-5 --ripetizioni 1
 ```
 

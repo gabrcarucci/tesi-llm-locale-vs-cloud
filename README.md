@@ -37,18 +37,70 @@ python main.py
   5. Esecuzione completa, serie 2
 ```
 
-Le stesse cose si fanno da riga di comando, spiegate qui sotto, oppure dal browser con l'interfaccia web.
+Le stesse cose si fanno da riga di comando, spiegate più sotto, oppure dal browser: `python server.py` e poi http://127.0.0.1:8080 (vedi [Interfaccia web](#interfaccia-web)).
 
 
 ## Interfaccia web
 
+Oltre alla riga di comando c'è una pagina web per consultare i risultati e lanciare i test dal browser. Backend e pagina partono insieme: `server.py` è un'applicazione FastAPI che espone le API e serve anche i file della cartella `web/` (HTML, CSS e JavaScript senza librerie esterne). Non c'è un frontend da compilare né un secondo server da avviare.
+
+### Avvio passo per passo
+
+1. **Installare le dipendenze** (una volta sola, dalla cartella del repository):
+
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate          # su Windows: .venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
+
+   `requirements.txt` comprende anche `fastapi` e `uvicorn`, necessari per la pagina.
+
+2. **(Facoltativo) Avviare il modello locale.** Serve solo per eseguire le configurazioni locali: tabelle, risultati e parte cloud funzionano anche senza. Sulla macchina con la GPU:
+
+   ```bash
+   vllm serve nvidia/Qwen3.6-35B-A3B-NVFP4 --port 8000 --max-model-len 32768
+   ```
+
+   Se vLLM gira su un'altra macchina (per esempio la DGX Spark in rete), basta conoscerne l'indirizzo, del tipo `http://192.168.1.20:8000`.
+
+3. **(Facoltativo) Impostare la chiave Anthropic**, solo se si vogliono interrogare davvero le API invece di rileggere le risposte salvate. Va impostata nello stesso terminale, prima di avviare il server:
+
+   ```bash
+   export ANTHROPIC_API_KEY=...           # su Windows (PowerShell): $env:ANTHROPIC_API_KEY="..."
+   ```
+
+4. **Avviare il server:**
+
+   ```bash
+   python server.py
+   ```
+
+   Nel terminale compare `Apri http://127.0.0.1:8080 nel browser`. Il server resta attivo finché non si preme `Ctrl+C`.
+
+5. **Aprire la pagina** all'indirizzo **http://127.0.0.1:8080**. Per prima cosa conviene guardare la sezione *Ambiente*: dice se le librerie ci sono, se il server vLLM risponde (si può provare un indirizzo diverso) e se la chiave è impostata.
+
+6. **Lanciare un test:** sezione *Esegui test* → pulsante *Demo* → scrivere l'indirizzo del server vLLM nel campo *Server locale* (vuoto = `http://localhost:8000`) → *Avvia*. L'avanzamento compare sotto il modulo; alla fine il pulsante *Apri i risultati di questa esecuzione* porta alla sezione *Risultati* con il file appena creato.
+
+### Opzioni del server
+
 ```bash
-python server.py
+python server.py --porta 9000             # altra porta (predefinita 8080)
+python server.py --host 0.0.0.0           # raggiungibile da altri computer della rete
 ```
 
-poi si apre **http://127.0.0.1:8080** nel browser (`--porta` per cambiare porta). La porta predefinita non è la 8000 perché quella di solito è occupata da vLLM.
+La porta predefinita non è la 8000 perché di solito è occupata da vLLM. Con `--host 0.0.0.0` la pagina si apre dagli altri computer con `http://<IP di questa macchina>:8080`; chiunque la raggiunga però può lanciare esecuzioni, quindi va usato solo su una rete fidata.
 
-La pagina ha cinque sezioni:
+### Problemi frequenti
+
+- **`ModuleNotFoundError: No module named 'fastapi'`**: l'ambiente virtuale non è attivo oppure manca `pip install -r requirements.txt`.
+- **`address already in use`**: la porta 8080 è occupata, si avvia con `--porta` e un altro numero.
+- **Le configurazioni locali vengono saltate**: il server vLLM non risponde all'indirizzo indicato. Il log dell'esecuzione lo dice nella prima riga; si controlla l'indirizzo nella sezione *Ambiente*.
+- **Nella pagina compaiono tempi "–" per il cloud**: è normale in modalità replay, perché le risposte cloud sono state raccolte prima e non hanno tempi misurati.
+
+### Cosa contiene la pagina
+
+Cinque sezioni:
 
 - **Tabelle**: le tabelle del Capitolo 6 per le due serie, con un pulsante per rigenerarle dai risultati salvati (come `python main.py tabelle`).
 - **Risultati**: si sceglie un file (i risultati della tesi oppure un'esecuzione fatta dopo), si vede il riepilogo per configurazione e l'elenco delle esecuzioni, filtrabile per configurazione, categoria ed esito. Cliccando una riga si vedono la richiesta, la risposta attesa, la risposta del modello, l'oggetto JSON letto dal programma e l'esito delle verifiche; per la pipeline anche i singoli tentativi.
@@ -57,8 +109,6 @@ La pagina ha cinque sezioni:
 - **Ambiente**: lo stesso controllo di `python main.py controlla`.
 
 Le esecuzioni lanciate dalla pagina passano da `main.py` con le stesse regole della riga di comando: scrivono in `esecuzioni/web_serie<N>_<data>.jsonl`, saltano le configurazioni locali se il server non risponde e non toccano i risultati della tesi. Ne può girare una alla volta.
-
-Il server ascolta solo su `127.0.0.1`. Con `--host 0.0.0.0` diventa raggiungibile dalla rete, ma chiunque arrivi alla pagina può lanciare esecuzioni: meglio farlo solo su una rete fidata.
 
 
 ## Cosa serve per cosa

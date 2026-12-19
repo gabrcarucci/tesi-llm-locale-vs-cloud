@@ -11,10 +11,13 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import re
 from pathlib import Path
 
 from openai import OpenAI
+
+import ambiente  # carica .env (LLM_LOCALE_URL)
 
 QUI = Path(__file__).resolve().parent
 
@@ -41,8 +44,9 @@ def prompt(r):
 
 
 def main():
-    cfg = json.loads((QUI / "config.json").read_text("utf-8"))["servizi"]["locale"]
-    client = OpenAI(base_url=cfg["base_url"], api_key=cfg["api_key"], timeout=120)
+    cfg = ambiente.applica_server(json.loads((QUI / "config.json").read_text("utf-8")))["servizi"]["locale"]
+    client = OpenAI(base_url=cfg["base_url"], api_key=os.environ.get("LLM_LOCALE_API_KEY") or cfg["api_key"],
+                    timeout=120)
     nome = "Qwen3.6-35B-A3B (locale)"
     righe = list(csv.DictReader((QUI / "valutazione_cieca.csv").open(encoding="utf-8")))
     out = QUI / "valutazioni.csv"

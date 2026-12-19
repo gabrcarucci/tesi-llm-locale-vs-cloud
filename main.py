@@ -8,7 +8,8 @@
 
 Le esecuzioni lanciate da qui scrivono sempre nella cartella esecuzioni/ e non
 toccano risultati.jsonl e risultati_difficili.jsonl, cioe' i dati della tesi.
-Dettagli e opzioni nel README.
+Indirizzo del server locale e chiavi API si leggono dal file .env (modello in
+.env.example). Dettagli e opzioni nel README.
 """
 from __future__ import annotations
 
@@ -24,6 +25,8 @@ import urllib.request
 from collections import defaultdict
 from pathlib import Path
 
+import ambiente  # carica .env
+
 QUI = Path(__file__).resolve().parent
 CARTELLA_ESECUZIONI = QUI / "esecuzioni"
 
@@ -38,20 +41,10 @@ SERIE = {
 RICHIESTE_DEMO = ["CON-1", "RGN-1", "CLA-1", "EST-1"]
 
 
-def radice(url):
-    """http://host:8000/v1 -> http://host:8000"""
-    url = url.rstrip("/")
-    return url[:-3] if url.endswith("/v1") else url
-
-
 def carica_config(serie, server=None, cloud_api=False, percorso=None):
+    """Legge la configurazione; il server locale viene da --server, poi da .env, poi dal file."""
     cfg = json.loads(Path(percorso or QUI / SERIE[serie]["config"]).read_text("utf-8"))
-    for s in cfg["servizi"].values():
-        if server:
-            if "base_url" in s and not s.get("api_key_env"):  # solo i servizi locali della tesi
-                s["base_url"] = radice(server) + "/v1"
-            if "stima_token_url" in s:
-                s["stima_token_url"] = radice(server)
+    ambiente.applica_server(cfg, server)
     if cloud_api:
         for c in cfg["configurazioni"]:
             if c["servizio"] == "cloud_replay":
@@ -108,7 +101,8 @@ def prepara(cfg, cloud_api):
             esclusi.add(nome)
             print(f"Manca la chiave {env}: salto le configurazioni di {s['modello']}.")
     if any(not ok for ok, _ in controllati.values()):
-        print("  Per il server locale: avvialo oppure indica l'indirizzo con --server http://IP:8000\n")
+        print("  Per il server locale: avvialo oppure indica l'indirizzo in .env (LLM_LOCALE_URL) "
+              "o con --server http://IP:8000\n")
     cfg["configurazioni"] = [c for c in cfg["configurazioni"] if c["servizio"] not in esclusi]
     # senza il server della tesi i token delle risposte cloud non si possono stimare
     for s in cfg["servizi"].values():
@@ -167,6 +161,7 @@ def cmd_controlla(a):
         print(f"Server locale {url}: non raggiungibile")
     print("ANTHROPIC_API_KEY:", "impostata" if os.environ.get("ANTHROPIC_API_KEY")
           else "non impostata (serve solo con --cloud-api)")
+    print("File .env:", "presente" if ambiente.FILE.exists() else "assente (facoltativo, modello in .env.example)")
     print("\nSenza server e senza chiave funzionano comunque 'tabelle' e la parte cloud in replay.")
 
 
@@ -226,7 +221,7 @@ def menu():
         sys.exit("Scelta non valida")
     argomenti = voci[int(scelta) - 1][1]
     if argomenti[0] in ("demo", "esegui"):
-        server = input("Indirizzo del server locale (invio = quello del file di config): ").strip()
+        server = input("Indirizzo del server locale (invio = quello di .env o del file di config): ").strip()
         if server:
             argomenti += ["--server", server]
     return argomenti

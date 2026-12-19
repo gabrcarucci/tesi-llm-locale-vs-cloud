@@ -15,6 +15,7 @@ import datetime as dt
 import html
 import importlib.util
 import json
+import os
 import re
 import statistics
 import subprocess
@@ -28,6 +29,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+import ambiente  # carica .env (indirizzi e chiavi API)
 import impostazioni as imp
 import main as avvio
 
@@ -500,8 +502,8 @@ def pagina():
 if __name__ == "__main__":
     import uvicorn
     ap = argparse.ArgumentParser(description="Interfaccia web del banco di prova")
-    ap.add_argument("--host", default="127.0.0.1")
-    ap.add_argument("--porta", type=int, default=8080)
+    ap.add_argument("--host", default=os.environ.get("WEB_HOST") or "127.0.0.1")
+    ap.add_argument("--porta", type=int, default=int(os.environ.get("WEB_PORTA") or 8080))
     a = ap.parse_args()
     if a.host not in ("127.0.0.1", "localhost", "::1"):
         HOST_CONSENTITI = None

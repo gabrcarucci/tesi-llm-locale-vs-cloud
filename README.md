@@ -66,6 +66,31 @@ Dopo `activate`, dentro l'ambiente virtuale, `python` funziona su tutti i sistem
 
 Le stesse cose si fanno da riga di comando, spiegate più sotto, oppure dal browser: `python server.py` e poi http://127.0.0.1:8080 (vedi [Interfaccia web](#interfaccia-web)).
 
+### Il file `.env`: indirizzi e chiavi
+
+L'indirizzo del server locale e le chiavi API non stanno nei file del repository ma in un file `.env` nella cartella principale, escluso da git. Non è obbligatorio: senza `.env` il server locale è `http://localhost:8000/v1` e non ci sono chiavi. Per crearlo si parte dal modello:
+
+```bash
+cp .env.example .env          # Windows: copy .env.example .env
+```
+
+e si completano solo le voci che servono, per esempio:
+
+```
+LLM_LOCALE_URL=http://192.168.1.20:8000/v1
+ANTHROPIC_API_KEY=sk-ant-...
+```
+
+| Voce | A cosa serve |
+|---|---|
+| `LLM_LOCALE_URL` | server locale compatibile OpenAI (vLLM, Ollama, ...), con `/v1` finale |
+| `LLM_LOCALE_API_KEY` | chiave del server locale, solo se avviato con `--api-key` |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `MISTRAL_API_KEY`, `GROQ_API_KEY`, `DEEPSEEK_API_KEY` | chiavi dei fornitori cloud |
+| `LLM_PERSONALIZZATO_URL`, `LLM_PERSONALIZZATO_API_KEY` | un altro servizio compatibile OpenAI |
+| `WEB_HOST`, `WEB_PORTA` | indirizzo e porta dell'interfaccia web (predefiniti `127.0.0.1` e `8080`) |
+
+Il file viene letto da `main.py`, dall'interfaccia web e dagli script. Una variabile esportata nel terminale ha la precedenza su `.env`, e l'opzione `--server` ha la precedenza su entrambe. L'interfaccia web scrive nello stesso file quando si salva una chiave o un indirizzo, quindi non serve modificarlo a mano.
+
 
 ## Interfaccia web
 
@@ -120,7 +145,7 @@ La sezione ha tre parti.
 
 Con llama.cpp sulla porta 8080 la pagina va avviata su un'altra porta (`python server.py --porta 9000`). *Verifica* interroga il server ed elenca i modelli che ha caricato; cliccandone uno lo si aggiunge ai propri modelli. Lo stesso indirizzo vale per le configurazioni locali della tesi, che funzionano solo se il server ha `nvidia/Qwen3.6-35B-A3B-NVFP4` (la pagina lo segnala). Se il server è su un'altra macchina basta il suo indirizzo, per esempio `http://192.168.1.20:8000/v1`. La chiave serve solo se il server è stato avviato con una (`vllm serve ... --api-key`).
 
-**Fornitori cloud.** OpenAI, Anthropic, Google Gemini, OpenRouter, Mistral, Groq, DeepSeek e un fornitore "altro compatibile OpenAI" con indirizzo libero (Together, Fireworks, Azure e simili). Per ognuno si incolla la chiave e si preme *Salva*: la pagina la prova subito chiedendo l'elenco dei modelli, senza consumare token. Il link *Ottieni una chiave* porta alla pagina del fornitore dove crearla. Una chiave già presente nell'ambiente (per esempio `OPENAI_API_KEY` esportata nel terminale prima di avviare il server) viene riconosciuta e indicata come tale; quella salvata dalla pagina ha la precedenza.
+**Fornitori cloud.** OpenAI, Anthropic, Google Gemini, OpenRouter, Mistral, Groq, DeepSeek e un fornitore "altro compatibile OpenAI" con indirizzo libero (Together, Fireworks, Azure e simili). Per ognuno si incolla la chiave e si preme *Salva*: la pagina la prova subito chiedendo l'elenco dei modelli, senza consumare token. Il link *Ottieni una chiave* porta alla pagina del fornitore dove crearla. La chiave viene scritta nel file `.env` (vedi [Il file `.env`](#il-file-env-indirizzi-e-chiavi)). Una chiave già presente nell'ambiente (per esempio `OPENAI_API_KEY` esportata nel terminale prima di avviare il server) viene riconosciuta e indicata come tale; salvandone una dalla pagina, vale quella salvata.
 
 **I tuoi modelli.** *+ Aggiungi modello* apre una finestra in cui si sceglie il fornitore e il modello (il pulsante *Carica elenco* propone quelli disponibili), il nome con cui comparirà nei risultati, la temperatura (vuota = quella predefinita del fornitore) e i token massimi in uscita. Facoltativi: i prezzi in dollari per milione di token, per avere il costo delle richieste, oppure per i modelli locali il costo orario della macchina. *Prova il modello* manda una richiesta brevissima e mostra la risposta, così si scopre subito se chiave e nome del modello sono giusti.
 
@@ -130,8 +155,8 @@ Alcuni fornitori rifiutano parametri che altri accettano (per esempio certi mode
 
 ### Dove finiscono chiavi e risultati
 
-- Le chiavi e i modelli aggiunti stanno in `impostazioni.json`, nella cartella del repository, leggibile solo dal proprio utente ed escluso da git. La pagina non le mostra mai per intero (solo le ultime quattro cifre).
-- Ogni esecuzione dalla pagina crea in `esecuzioni/` due file: `web_serie<N>_<data>.jsonl` con i risultati e `.config.json` con la configurazione usata. Il secondo non contiene chiavi: il processo di test le riceve come variabili d'ambiente.
+- Le chiavi e gli indirizzi dei server stanno in `.env`, i modelli aggiunti in `impostazioni.json`. Entrambi sono nella cartella del repository, leggibili solo dal proprio utente ed esclusi da git. La pagina non mostra mai le chiavi per intero (solo le ultime quattro cifre).
+- Ogni esecuzione dalla pagina crea in `esecuzioni/` (anche questa esclusa da git) due file: `web_serie<N>_<data>.jsonl` con i risultati e `.config.json` con la configurazione usata. Il secondo non contiene chiavi: il processo di test le riceve come variabili d'ambiente.
 - I file della tesi (`risultati.jsonl`, `risultati_difficili.jsonl`) non vengono mai toccati. Le esecuzioni fatte dalla pagina si possono eliminare dalla sezione *Risultati*.
 
 ### Opzioni del server
@@ -140,6 +165,8 @@ Alcuni fornitori rifiutano parametri che altri accettano (per esempio certi mode
 python server.py --porta 9000             # altra porta (predefinita 8080)
 python server.py --host 0.0.0.0           # raggiungibile da altri computer della rete
 ```
+
+Gli stessi valori si possono fissare in `.env` con `WEB_PORTA` e `WEB_HOST`.
 
 La porta predefinita non è la 8000 perché di solito è occupata da vLLM. Normalmente il server accetta solo richieste da questo computer. Con `--host 0.0.0.0` la pagina si apre anche dagli altri computer con `http://<IP di questa macchina>:8080`, ma chiunque la raggiunga può lanciare esecuzioni usando le chiavi salvate: va usato solo su una rete fidata e senza chiavi a pagamento configurate.
 
@@ -185,7 +212,7 @@ Se il server locale non risponde, `demo` ed `esegui` lo dicono e saltano le conf
 
 ### `python main.py controlla`
 
-Dice se ci sono le librerie, se il server locale risponde (e con quali modelli) e se la variabile `ANTHROPIC_API_KEY` è impostata. Con `--server` si prova un indirizzo diverso da quello del file di configurazione.
+Dice se ci sono le librerie, se il server locale risponde (e con quali modelli), se la variabile `ANTHROPIC_API_KEY` è impostata e se c'è il file `.env`. Con `--server` si prova un indirizzo diverso da quello di `.env`.
 
 ### `python main.py tabelle`
 
@@ -197,7 +224,7 @@ Una prova breve: quattro richieste della prima serie (una di conoscenza, una di 
 
 ```
 Server locale non raggiungibile (http://localhost:8000/v1): salto le configurazioni di nvidia/Qwen3.6-35B-A3B-NVFP4.
-  Per il server locale: avvialo oppure indica l'indirizzo con --server http://IP:8000
+  Per il server locale: avvialo oppure indica l'indirizzo in .env (LLM_LOCALE_URL) o con --server http://IP:8000
 
 Esecuzioni previste: 6
 Cloud diretto    CON-1  #1 OK - chiamate=1
@@ -216,7 +243,7 @@ Con il server raggiungibile compaiono anche le righe Locale diretto e Locale pip
 
 Opzioni:
 
-- `--server http://IP:8000` indirizzo del server vLLM, se non è `localhost:8000`;
+- `--server http://IP:8000` indirizzo del server vLLM, se diverso da quello di `.env` (o da `localhost:8000`);
 - `--id EST-2` sceglie le richieste al posto delle quattro predefinite (si può ripetere);
 - `--cloud-api` interroga davvero le API di Anthropic invece di rileggere le risposte salvate.
 
@@ -285,7 +312,7 @@ Per lo stesso motivo il replay non ha tempi di risposta del cloud: nelle tabelle
 
 `configurazioni` dice quali combinazioni servizio + modalità eseguire e con quale nome compaiono nei risultati. Poi ci sono `ripetizioni`, `max_correzioni` (tentativi di correzione della pipeline) e `file_risultati`.
 
-L'indirizzo del server locale è `http://localhost:8000`. Per cambiarlo si può modificare il file oppure, più semplice, usare `--server` da `main.py`.
+Nei file l'indirizzo del server locale è sempre `http://localhost:8000`. Per usarne un altro non serve modificarli: basta indicarlo in `.env` con `LLM_LOCALE_URL` (vale per tutti i comandi e per gli script) oppure, per una sola esecuzione, con `--server` da `main.py`.
 
 Per avviare il modello locale con vLLM serve una GPU NVIDIA con abbastanza memoria. Nella tesi: vLLM 0.34.0, contesto massimo di 32.768 token (Tabella del paragrafo 6.2). Il comando è del tipo:
 
@@ -319,6 +346,7 @@ Ogni riga dei file `.jsonl` è un'esecuzione. I campi principali:
 | `main.py` | punto di avvio: menu e comandi descritti sopra |
 | `server.py`, `web/` | interfaccia web (FastAPI e una pagina HTML senza dipendenze esterne) |
 | `impostazioni.py` | fornitori, chiavi e modelli aggiunti dall'interfaccia web |
+| `ambiente.py`, `.env.example` | lettura e scrittura del file `.env` con indirizzi e chiavi; modello del file |
 | `esegui_benchmark.py` | invio delle richieste, misure, pipeline di validazione, verifica delle risposte |
 | `analizza_risultati.py` | test del codice, foglio per la valutazione alla cieca, tabelle della prima serie |
 | `analizza_difficili.py` | tabelle e dettaglio degli errori della seconda serie |

@@ -1,10 +1,9 @@
 """Fornitori, chiavi API e modelli aggiunti dall'interfaccia web.
 
-Le impostazioni stanno in impostazioni.json, nella cartella del programma, escluso
-da git. Le chiavi non vengono mai scritte nei file di configurazione delle
-esecuzioni: arrivano al processo di test come variabili d'ambiente.
-Una chiave salvata qui ha la precedenza su quella eventualmente presente
-nell'ambiente (per esempio OPENAI_API_KEY esportata nel terminale).
+Chiavi e indirizzi dei server stanno nel file .env (vedi ambiente.py), i modelli
+aggiunti dall'interfaccia in impostazioni.json; entrambi sono esclusi da git.
+Le chiavi non vengono mai scritte nei file di configurazione delle esecuzioni:
+arrivano al processo di test come variabili d'ambiente.
 """
 from __future__ import annotations
 
@@ -14,6 +13,8 @@ import re
 import secrets
 from pathlib import Path
 
+import ambiente
+
 QUI = Path(__file__).resolve().parent
 FILE = QUI / "impostazioni.json"
 
@@ -22,7 +23,7 @@ FORNITORI = {
     "locale": {
         "nome": "LLM locale", "tipo": "openai", "locale": True,
         "descrizione": "vLLM, Ollama, LM Studio, llama.cpp o un altro server compatibile OpenAI sulla tua macchina o in rete.",
-        "base_url": "http://localhost:8000/v1", "url_modificabile": True,
+        "base_url": "http://localhost:8000/v1", "url_modificabile": True, "env_url": "LLM_LOCALE_URL",
         "env": "LLM_LOCALE_API_KEY", "chiave_obbligatoria": False, "link": None,
     },
     "openai": {
@@ -64,7 +65,8 @@ FORNITORI = {
     "personalizzato": {
         "nome": "Altro compatibile OpenAI", "tipo": "openai",
         "descrizione": "Qualsiasi altro servizio con API compatibile OpenAI (Together, Fireworks, Azure, ...).",
-        "base_url": "", "url_modificabile": True, "env": "LLM_PERSONALIZZATO_API_KEY",
+        "base_url": "", "url_modificabile": True, "env_url": "LLM_PERSONALIZZATO_URL",
+        "env": "LLM_PERSONALIZZATO_API_KEY",
         "chiave_obbligatoria": False, "link": None,
     },
 }
@@ -80,7 +82,19 @@ def leggi() -> dict:
         dati = json.loads(FILE.read_text("utf-8"))
     else:
         dati = {}
-    dati.setdefault("fornitori", {})
+    if dati.get("fornitori"):  # versione precedente: chiavi e indirizzi passano in .env
+        voci = {}
+        for fid, v in dati["fornitori"].items():
+            f = FORNITORI.get(fid)
+            if f and v.get("api_key"):
+                voci[f["env"]] = v["api_key"]
+            if f and f.get("env_url") and v.get("base_url"):
+                voci[f["env_url"]] = v["base_url"]
+        if voci:
+            ambiente.scrivi(voci)
+        dati.pop("fornitori")
+        scrivi(dati)
+    dati.pop("fornitori", None)
     dati.setdefault("modelli", [])
     return dati
 
@@ -88,26 +102,25 @@ def leggi() -> dict:
 def scrivi(dati: dict):
     tmp = FILE.with_suffix(".tmp")
     tmp.write_text(json.dumps(dati, ensure_ascii=False, indent=2), "utf-8")
-    os.chmod(tmp, 0o600)  # contiene chiavi API: leggibile solo dall'utente
+    os.chmod(tmp, 0o600)
     tmp.replace(FILE)
 
 
 # ---------------------------------------------------------------- fornitori
 
 def base_url(fid: str, dati: dict | None = None) -> str:
-    dati = dati or leggi()
     f = FORNITORI[fid]
-    return (dati["fornitori"].get(fid, {}).get("base_url") or f.get("base_url") or "").rstrip("/")
+    impostato = os.environ.get(f["env_url"], "").strip() if f.get("env_url") else ""
+    return (impostato or f.get("base_url") or "").rstrip("/")
 
 
 def chiave(fid: str, dati: dict | None = None) -> tuple[str | None, str | None]:
-    """Restituisce (chiave, provenienza): provenienza 'file', 'ambiente' o None."""
-    dati = dati or leggi()
-    salvata = dati["fornitori"].get(fid, {}).get("api_key")
-    if salvata:
-        return salvata, "file"
-    env = os.environ.get(FORNITORI[fid]["env"])
-    return (env, "ambiente") if env else (None, None)
+    """Restituisce (chiave, provenienza): provenienza 'file' (.env), 'ambiente' (terminale) o None."""
+    nome = FORNITORI[fid]["env"]
+    k = os.environ.get(nome)
+    if not k:
+        return None, None
+    return k, "file" if ambiente.leggi_file().get(nome) == k else "ambiente"
 
 
 def maschera(k: str | None) -> str | None:
@@ -143,25 +156,24 @@ def stato_fornitori() -> list[dict]:
 def aggiorna_fornitore(fid: str, api_key: str | None, base: str | None, rimuovi_chiave: bool):
     if fid not in FORNITORI:
         raise ValueError("fornitore sconosciuto")
-    dati = leggi()
-    voce = dati["fornitori"].setdefault(fid, {})
+    f = FORNITORI[fid]
+    voci = {}
     if rimuovi_chiave:
-        voce.pop("api_key", None)
+        voci[f["env"]] = None
     elif api_key is not None:
         api_key = api_key.strip()
         if not api_key or len(api_key) > 500 or re.search(r"\s", api_key):
             raise ValueError("chiave non valida")
-        voce["api_key"] = api_key
+        voci[f["env"]] = api_key
     if base is not None:
-        if not FORNITORI[fid].get("url_modificabile"):
+        if not f.get("url_modificabile"):
             raise ValueError("l'indirizzo di questo fornitore non è modificabile")
         base = base.strip().rstrip("/")
         if base and not URL_VALIDO.match(base):
             raise ValueError("indirizzo non valido: usa http://host:porta/v1")
-        voce["base_url"] = base
-    if not voce:
-        dati["fornitori"].pop(fid)
-    scrivi(dati)
+        voci[f["env_url"]] = base or None
+    if voci:
+        ambiente.scrivi(voci)
 
 
 def elenca_modelli_fornitore(fid: str) -> list[str]:
@@ -279,11 +291,5 @@ def nome_servizio(m: dict) -> str:
 
 
 def ambiente_con_chiavi() -> dict:
-    """Variabili d'ambiente per il processo di test, con le chiavi salvate nel file."""
-    env = dict(os.environ)
-    dati = leggi()
-    for fid, f in FORNITORI.items():
-        k = dati["fornitori"].get(fid, {}).get("api_key")
-        if k:
-            env[f["env"]] = k
-    return env
+    """Variabili d'ambiente per il processo di test: comprendono gia' chiavi e indirizzi di .env."""
+    return dict(os.environ)

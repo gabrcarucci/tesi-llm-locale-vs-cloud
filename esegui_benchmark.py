@@ -21,6 +21,8 @@ import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import ambiente  # carica .env (indirizzi e chiavi API)
+
 QUI = Path(__file__).resolve().parent
 
 SISTEMA_PIPELINE = (
@@ -489,7 +491,7 @@ def main():
     ap.add_argument("--richieste", default="richieste.json", help="file delle richieste")
     a = ap.parse_args()
 
-    cfg = json.loads(Path(a.config).read_text(encoding="utf-8"))
+    cfg = ambiente.applica_server(json.loads(Path(a.config).read_text(encoding="utf-8")))
     richieste = json.loads((QUI / a.richieste).read_text(encoding="utf-8"))["richieste"]
     esegui(cfg, richieste, QUI / cfg["file_risultati"], a.solo, a.id, a.ripetizioni)
 

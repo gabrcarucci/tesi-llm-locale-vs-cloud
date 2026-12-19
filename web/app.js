@@ -556,7 +556,7 @@ function disegnaLocale() {
 }
 
 function etichettaChiave(f) {
-  if (f.provenienza === "file") return `<span class="pill ok">chiave salvata ${esc(f.chiave)}</span>`;
+  if (f.provenienza === "file") return `<span class="pill ok">chiave in .env ${esc(f.chiave)}</span>`;
   if (f.provenienza === "ambiente") return `<span class="pill ok">da ${esc(f.env)}</span>`;
   if (!f.chiave_obbligatoria && f.base_url) return '<span class="pill ok">pronto</span>';
   return '<span class="pill">da configurare</span>';

@@ -6,20 +6,26 @@
 Permette di consultare richieste, risultati e tabelle della tesi, di configurare
 chiavi API e modelli (LLM locale, OpenAI, Anthropic, Gemini, OpenRouter, ...)
 e di lanciare nuove esecuzioni. Le esecuzioni passano da main.py (stesso codice
-della riga di comando) e scrivono in esecuzioni/, senza toccare i dati della tesi.
+della riga di comando) e non vengono salvate: i risultati stanno in una cartella
+temporanea, consultabile dalla pagina finche' il server resta acceso e cancellata
+alla chiusura. I dati della tesi non vengono mai toccati.
 """
 from __future__ import annotations
 
 import argparse
+import atexit
+import contextlib
 import datetime as dt
 import html
 import importlib.util
 import json
 import os
 import re
+import shutil
 import statistics
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from pathlib import Path
@@ -34,14 +40,31 @@ import impostazioni as imp
 import main as avvio
 
 QUI = Path(__file__).resolve().parent
-ESECUZIONI = QUI / "esecuzioni"
+ESECUZIONI = QUI / "esecuzioni"  # esecuzioni salvate dalla riga di comando (main.py)
+
+# Le esecuzioni lanciate dalla pagina non vengono salvate: finiscono qui e
+# spariscono quando il server si ferma.
+PROVVISORIE = Path(tempfile.mkdtemp(prefix="banco_web_"))
+atexit.register(shutil.rmtree, PROVVISORIE, True)
 
 FONTI_TESI = {
     "tesi-1": ("Tesi – prima serie", QUI / "risultati.jsonl"),
     "tesi-2": ("Tesi – seconda serie", QUI / "risultati_difficili.jsonl"),
 }
 
-app = FastAPI(title="LLM in locale e in cloud")
+
+
+@contextlib.asynccontextmanager
+async def ciclo_di_vita(_app):
+    yield
+    # alla chiusura (Ctrl+C o kill) si ferma l'esecuzione in corso e i risultati
+    # non salvati vengono cancellati
+    if lavoro["processo"]:
+        lavoro["processo"].terminate()
+    shutil.rmtree(PROVVISORIE, ignore_errors=True)
+
+
+app = FastAPI(title="LLM in locale e in cloud", lifespan=ciclo_di_vita)
 
 # Con il server in ascolto solo su questa macchina si accettano soltanto richieste
 # indirizzate a localhost (contro il DNS rebinding). Le richieste che modificano
@@ -142,10 +165,11 @@ def file_di(fonte: str) -> Path:
         return FONTI_TESI[fonte][1]
     if not re.fullmatch(r"[\w\-]+\.jsonl", fonte):
         raise HTTPException(400, "fonte non valida")
-    p = ESECUZIONI / fonte
-    if not p.exists():
-        raise HTTPException(404, "file non trovato")
-    return p
+    for cartella in (PROVVISORIE, ESECUZIONI):
+        p = cartella / fonte
+        if p.exists():
+            return p
+    raise HTTPException(404, "file non trovato")
 
 
 def etichetta(p: Path) -> str:
@@ -158,11 +182,13 @@ def etichetta(p: Path) -> str:
 
 @app.get("/api/fonti")
 def fonti():
-    out = [{"id": k, "nome": nome, "righe": len(leggi_jsonl(p)), "tesi": True}
+    out = [{"id": k, "nome": nome, "righe": len(leggi_jsonl(p)), "tesi": True, "provvisoria": False}
            for k, (nome, p) in FONTI_TESI.items()]
-    if ESECUZIONI.exists():
-        for p in sorted(ESECUZIONI.glob("*.jsonl"), key=lambda x: x.stat().st_mtime, reverse=True):
-            out.append({"id": p.name, "nome": etichetta(p), "righe": len(leggi_jsonl(p)), "tesi": False})
+    for cartella, provvisoria in ((PROVVISORIE, True), (ESECUZIONI, False)):
+        if cartella.exists():
+            for p in sorted(cartella.glob("*.jsonl"), key=lambda x: x.stat().st_mtime, reverse=True):
+                out.append({"id": p.name, "nome": etichetta(p), "righe": len(leggi_jsonl(p)), "tesi": False,
+                            "provvisoria": provvisoria})
     return out
 
 
@@ -474,12 +500,11 @@ def esegui(r: Richiesta):
     with blocco:
         if lavoro["stato"] == "in corso":
             raise HTTPException(409, "c'è già un'esecuzione in corso")
-        ESECUZIONI.mkdir(exist_ok=True)
         base = f"web_serie{r.serie}_{dt.datetime.now():%Y%m%d_%H%M%S}"
-        file_cfg = ESECUZIONI / f"{base}.config.json"
+        file_cfg = PROVVISORIE / f"{base}.config.json"
         file_cfg.write_text(json.dumps(componi_config(r), ensure_ascii=False, indent=2), "utf-8")
         cmd = [sys.executable, "-u", str(QUI / "main.py"), "esegui", "--serie", r.serie,
-               "--config", str(file_cfg), "--output", str(ESECUZIONI / f"{base}.jsonl")]
+               "--config", str(file_cfg), "--output", str(PROVVISORIE / f"{base}.jsonl")]
         for i in r.ids:
             cmd += ["--id", i]
         if r.ripetizioni:

@@ -118,6 +118,12 @@ def prepara(cfg, cloud_api):
     return cfg
 
 
+def percorso_breve(p):
+    """Percorso relativo alla cartella del programma, se ci sta dentro."""
+    p = Path(p).resolve()
+    return p.relative_to(QUI) if p.is_relative_to(QUI) else p
+
+
 def riepilogo(file_ris):
     righe = [json.loads(r) for r in Path(file_ris).read_text("utf-8").splitlines() if r.strip()]
     if not righe:
@@ -143,7 +149,7 @@ def riepilogo(file_ris):
               f"{num(med([r['costo'] for r in rs]), '.5f'):>10}")
     print("\nValori mediani; costo per richiesta in euro per il locale, in dollari per il cloud.")
     print("Le risposte cloud in replay non hanno tempi, perche' sono state raccolte prima.")
-    print(f"Dettaglio completo (testo delle risposte compreso) in {Path(file_ris).relative_to(QUI)}")
+    print(f"Dettaglio completo (testo delle risposte compreso) in {percorso_breve(file_ris)}")
 
 
 # ---------------------------------------------------------------- comandi
@@ -182,8 +188,8 @@ def lancia(serie, cfg, file_ris, solo=None, ids=None, ripetizioni=None):
         sconosciute = set(ids) - {v["id"] for v in richieste}
         if sconosciute:
             sys.exit(f"Richieste non presenti nella serie {serie}: {', '.join(sorted(sconosciute))}")
-    CARTELLA_ESECUZIONI.mkdir(exist_ok=True)
-    print(f"Risultati in {file_ris.relative_to(QUI)}\n", flush=True)
+    Path(file_ris).parent.mkdir(exist_ok=True)
+    print(f"Risultati in {percorso_breve(file_ris)}\n", flush=True)
     esegui(cfg, richieste, file_ris, solo, ids, ripetizioni)
     riepilogo(file_ris)
 

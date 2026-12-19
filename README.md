@@ -128,7 +128,7 @@ Oltre alla riga di comando c'è una pagina web per consultare i risultati, colle
 
 4. **Collegare i modelli** nella sezione *Modelli e chiavi* (vedi sotto). Non è obbligatorio: senza nessun collegamento si possono comunque sfogliare i risultati ed eseguire le configurazioni cloud della tesi con le risposte salvate.
 
-5. **Lanciare un test:** sezione *Esegui test* → *Demo (4)* → *Avvia*. In alto si scelgono le richieste (anche per categoria), al centro le configurazioni della tesi e i propri modelli, in basso le ripetizioni; prima di partire la pagina dice quante esecuzioni farà e avvisa se qualcosa verrà saltato. Durante l'esecuzione compaiono barra di avanzamento, risposte corrette ed errate e il registro; alla fine *Vedi i risultati* apre il file appena creato.
+5. **Lanciare un test:** sezione *Esegui test* → *Demo (4)* → *Avvia*. In alto si scelgono le richieste (anche per categoria), al centro le configurazioni della tesi e i propri modelli, in basso le ripetizioni; prima di partire la pagina dice quante esecuzioni farà e avvisa se qualcosa verrà saltato. Durante l'esecuzione compaiono barra di avanzamento, risposte corrette ed errate e il registro; alla fine *Vedi i risultati* apre i risultati appena ottenuti. Questi risultati non vengono salvati: restano consultabili finché il server è acceso e spariscono quando lo si chiude.
 
 ### Modelli e chiavi
 
@@ -156,8 +156,9 @@ Alcuni fornitori rifiutano parametri che altri accettano (per esempio certi mode
 ### Dove finiscono chiavi e risultati
 
 - Le chiavi e gli indirizzi dei server stanno in `.env`, i modelli aggiunti in `impostazioni.json`. Entrambi sono nella cartella del repository, leggibili solo dal proprio utente ed esclusi da git. La pagina non mostra mai le chiavi per intero (solo le ultime quattro cifre).
-- Ogni esecuzione dalla pagina crea in `esecuzioni/` (anche questa esclusa da git) due file: `web_serie<N>_<data>.jsonl` con i risultati e `.config.json` con la configurazione usata. Il secondo non contiene chiavi: il processo di test le riceve come variabili d'ambiente.
-- I file della tesi (`risultati.jsonl`, `risultati_difficili.jsonl`) non vengono mai toccati. Le esecuzioni fatte dalla pagina si possono eliminare dalla sezione *Risultati*.
+- Le esecuzioni lanciate dalla pagina **non vengono salvate**. Risultati e configurazione usata stanno in una cartella temporanea del sistema, si consultano in *Risultati* nel gruppo "Questa sessione (non salvate)" e vengono cancellati quando si ferma il server (`Ctrl+C`). La configurazione non contiene chiavi: il processo di test le riceve come variabili d'ambiente.
+- I file della tesi (`risultati.jsonl`, `risultati_difficili.jsonl`) non vengono mai toccati e restano sempre consultabili.
+- Per conservare un'esecuzione si usa la riga di comando (`python main.py esegui`), che scrive in `esecuzioni/` (esclusa da git). Anche quei file compaiono in *Risultati*, nel gruppo "Salvate da riga di comando".
 
 ### Opzioni del server
 

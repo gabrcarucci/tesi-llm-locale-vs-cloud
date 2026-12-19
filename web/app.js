@@ -257,7 +257,7 @@ function aggiornaStima() {
   if (senzaChiave.length) avvisi.push(["", `Manca la chiave per ${senzaChiave.map((m) => `<b>${esc(m.nome)}</b>`).join(", ")}: verranno saltati.`]);
   if (modelli.length && !modalita.length) avvisi.push(["ko", "Scegli almeno una modalità per i tuoi modelli."]);
   if (!conf.length && !modelli.length) avvisi.push(["info", "Scegli almeno una configurazione della tesi o uno dei tuoi modelli."]);
-  if (totale > 150) avvisi.push(["info", "Esecuzione lunga: puoi fermarla in qualsiasi momento, i risultati già ottenuti restano salvati."]);
+  if (totale > 150) avvisi.push(["info", "Esecuzione lunga: puoi fermarla in qualsiasi momento, i risultati già ottenuti restano visibili."]);
   $("#es-avvisi").innerHTML = avvisi.map(([t, m]) => `<div class="avviso ${t}">${m}</div>`).join("");
   $("#es-stima").innerHTML = `<b>${totale}</b> esecuzioni previste`;
   const occupato = $("#lavoro").dataset.stato === "in corso";
@@ -314,7 +314,7 @@ $("#avvia").addEventListener("click", async () => {
 
 $("#ferma").addEventListener("click", async () => {
   await api("/api/lavoro/ferma", { method: "POST" });
-  avviso("Esecuzione fermata: i risultati già ottenuti restano salvati.");
+  avviso("Esecuzione fermata: i risultati già ottenuti restano visibili.");
 });
 $("#apri-risultati").addEventListener("click", async () => {
   await caricaFonti(st.ultimoFile);
@@ -374,7 +374,9 @@ function disegnaLavoro(l) {
 async function caricaFonti(seleziona) {
   st.fonti = await api("/api/fonti");
   const prima = seleziona || $("#fonte").value || "tesi-1";
-  const gruppi = [["Dati della tesi", st.fonti.filter((f) => f.tesi)], ["Le tue esecuzioni", st.fonti.filter((f) => !f.tesi)]];
+  const gruppi = [["Dati della tesi", st.fonti.filter((f) => f.tesi)],
+    ["Questa sessione (non salvate)", st.fonti.filter((f) => f.provvisoria)],
+    ["Salvate da riga di comando", st.fonti.filter((f) => !f.tesi && !f.provvisoria)]];
   $("#fonte").innerHTML = gruppi.filter(([, fs]) => fs.length).map(([g, fs]) => `<optgroup label="${g}">${fs.map((f) =>
     `<option value="${esc(f.id)}">${esc(f.nome)} (${f.righe})</option>`).join("")}</optgroup>`).join("");
   $("#fonte").value = st.fonti.some((f) => f.id === prima) ? prima : "tesi-1";

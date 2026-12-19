@@ -522,7 +522,7 @@ function disegnaLocale() {
     <div class="locale-testa">
       <div><h2 style="margin:0">LLM locale ${s ? `<span class="pill ${s.raggiungibile ? "ok" : "ko"}">${s.raggiungibile ? "collegato" : "non raggiungibile"}</span>` : ""}</h2>
         <p>${esc(f.descrizione)} Lo stesso indirizzo vale per le configurazioni locali della tesi.</p></div>
-      <button class="btn" id="loc-verifica">Verifica</button>
+      <button class="btn" id="loc-verifica">Esegui test connessione</button>
     </div>
     <div class="locale-campi">
       <label class="campo">Indirizzo del server (con /v1)<input id="loc-url" value="${esc(f.base_url)}" placeholder="http://localhost:8000/v1"></label>
@@ -595,7 +595,7 @@ function disegnaFornitori() {
       </div>
       <div class="azioni">
         <button class="btn primario piccolo f-salva">Salva</button>
-        <button class="btn piccolo f-verifica" ${f.pronto ? "" : "disabled"}>Verifica</button>
+        <button class="btn piccolo f-verifica" ${f.pronto ? "" : "disabled"}>Test connessione</button>
         ${f.provenienza === "file" ? '<button class="btn piccolo pericolo f-rimuovi">Rimuovi</button>' : ""}
         <span class="sep"></span>
         ${f.link ? `<a href="${esc(f.link)}" target="_blank" rel="noopener" class="nota">Ottieni una chiave ↗</a>` : ""}

@@ -180,16 +180,42 @@ def etichetta(p: Path) -> str:
     return p.name
 
 
-@app.get("/api/fonti")
-def fonti():
-    out = [{"id": k, "nome": nome, "righe": len(leggi_jsonl(p)), "tesi": True, "provvisoria": False}
-           for k, (nome, p) in FONTI_TESI.items()]
+def elenco_fonti() -> list[tuple[dict, Path]]:
+    """Tutti i file di risultati: tesi, esecuzioni di questa sessione, esecuzioni salvate."""
+    out = [({"id": k, "nome": nome, "tesi": True, "provvisoria": False}, p) for k, (nome, p) in FONTI_TESI.items()]
     for cartella, provvisoria in ((PROVVISORIE, True), (ESECUZIONI, False)):
         if cartella.exists():
             for p in sorted(cartella.glob("*.jsonl"), key=lambda x: x.stat().st_mtime, reverse=True):
-                out.append({"id": p.name, "nome": etichetta(p), "righe": len(leggi_jsonl(p)), "tesi": False,
-                            "provvisoria": provvisoria})
+                out.append(({"id": p.name, "nome": etichetta(p), "tesi": False, "provvisoria": provvisoria}, p))
     return out
+
+
+@app.get("/api/fonti")
+def fonti():
+    return [{**f, "righe": len(leggi_jsonl(p))} for f, p in elenco_fonti()]
+
+
+@app.get("/api/confronto/{rid}")
+def confronto(rid: str):
+    """Tutte le risposte a una richiesta, raggruppate per file e configurazione."""
+    v = richieste_per_id().get(rid)
+    if not v:
+        raise HTTPException(404, "richiesta non trovata")
+    gruppi = []
+    for f, p in elenco_fonti():
+        per_conf: dict[str, list] = {}
+        for r in leggi_jsonl(p):
+            if r.get("id") == rid:
+                per_conf.setdefault(r["configurazione"], []).append(r)
+        for conf, righe in per_conf.items():
+            righe.sort(key=lambda r: r.get("ripetizione", 0))
+            gruppi.append({
+                "chiave": f"{f['id']}|{conf}", "fonte": f["id"], "fonte_nome": f["nome"],
+                "tesi": f["tesi"], "provvisoria": f["provvisoria"], "configurazione": conf,
+                "modello": righe[0].get("modello"), "modalita": righe[0].get("modalita"),
+                "locale": str(righe[0].get("servizio", "")).startswith("locale"), "risposte": righe,
+            })
+    return {"richiesta": v, "gruppi": gruppi}
 
 
 @app.delete("/api/fonti/{fonte}")

@@ -85,6 +85,7 @@ function mostra(vista) {
   $$(".vista").forEach((s) => (s.hidden = s.id !== vista));
   $$("#menu a").forEach((a) => a.classList.toggle("attivo", a.dataset.vista === vista));
   window.scrollTo(0, 0);
+  if (vista === "confronto" && st.info) caricaConfronto();
 }
 window.addEventListener("hashchange", () => mostra(location.hash.slice(1)));
 
@@ -475,6 +476,7 @@ async function dettaglio(r) {
     : "";
   $("#dettaglio").innerHTML = `
     <button class="btn piccolo chiudi" id="chiudi-dettaglio">Chiudi</button>
+    <button class="btn piccolo" id="dettaglio-confronta" style="float:right;margin-left:6px">Confronta ⇄</button>
     <h2>${esc(r.id)} <small>${esc(r.categoria)}</small></h2>
     <div class="nota">${esc(r.configurazione)} · ripetizione ${r.ripetizione} · ${esc(r.modello)}</div>
     <div class="meta">${esito(r)} ${verifica.join(" ")}</div>
@@ -491,7 +493,128 @@ async function dettaglio(r) {
   $("#dettaglio").classList.add("aperto");
   $("#dettaglio").scrollTop = 0;
   $("#chiudi-dettaglio").addEventListener("click", chiudiDettaglio);
+  $("#dettaglio-confronta").addEventListener("click", () => apriConfronto(r.id, `${$("#fonte").value}|${r.configurazione}`));
 }
+
+// ---------------------------------------------------------------- confronto
+
+const cf = { gruppi: [], richiesta: null, a: null, b: null, rip: { a: 0, b: 0 }, giro: 0 };
+
+function cfRichieste() { return st.info.serie[$("#cf-serie").value].richieste; }
+
+function cfPopolaRichieste(rid) {
+  const ric = cfRichieste();
+  $("#cf-ric").innerHTML = ric.map((v) => `<option value="${esc(v.id)}">${esc(v.id)} – ${esc(v.categoria)}</option>`).join("");
+  $("#cf-ric").value = ric.some((v) => v.id === rid) ? rid : ric[0]?.id;
+}
+
+function apriConfronto(rid, chiaveA) {
+  const serie = Object.keys(st.info.serie).find((n) => st.info.serie[n].richieste.some((v) => v.id === rid));
+  if (serie) $("#cf-serie").value = serie;
+  cfPopolaRichieste(rid);
+  if (chiaveA) { cf.a = chiaveA; cf.b = null; }
+  if (location.hash === "#confronto") caricaConfronto(); else location.hash = "confronto";
+}
+
+function cfScegli() {
+  const g = cf.gruppi, c = (k) => g.find((x) => x.chiave === k);
+  if (!c(cf.a)) {
+    cf.a = (g.find((x) => x.locale && x.provvisoria) || g.find((x) => x.locale && x.tesi && x.modalita === "diretta")
+      || g.find((x) => x.locale) || g[0])?.chiave ?? null;
+  }
+  if (!c(cf.b) || cf.b === cf.a) {
+    const ga = c(cf.a);
+    cf.b = (g.find((x) => !x.locale && x.modalita === ga?.modalita) || g.find((x) => !x.locale)
+      || g.find((x) => x.chiave !== cf.a) || ga)?.chiave ?? null;
+  }
+}
+
+async function caricaConfronto() {
+  const rid = $("#cf-ric").value;
+  if (!rid) return;
+  const giro = ++cf.giro;   // con le frecce le richieste possono accavallarsi
+  const d = await api(`/api/confronto/${encodeURIComponent(rid)}`);
+  if (giro !== cf.giro) return;
+  cf.gruppi = d.gruppi; cf.richiesta = d.richiesta; cf.rip = { a: 0, b: 0 };
+  cfScegli();
+  disegnaConfronto();
+}
+
+function cfOpzioni() {
+  const perFonte = new Map();
+  cf.gruppi.forEach((g) => { if (!perFonte.has(g.fonte_nome)) perFonte.set(g.fonte_nome, []); perFonte.get(g.fonte_nome).push(g); });
+  return [...perFonte].map(([fonte, gs]) => `<optgroup label="${esc(fonte)}">${gs.map((g) =>
+    `<option value="${esc(g.chiave)}">${esc(g.configurazione)}${g.modello ? " · " + esc(g.modello) : ""}</option>`).join("")}</optgroup>`).join("");
+}
+
+function cfColonna(lato) {
+  const g = cf.gruppi.find((x) => x.chiave === cf[lato]);
+  if (!g) return '<div class="card cf-col vuoto">Nessuna risposta a questa richiesta.</div>';
+  const k = Math.min(cf.rip[lato], g.risposte.length - 1), r = g.risposte[k];
+  const valuta = g.locale ? "€" : "$";
+  const verifica = [];
+  if ("formato_valido" in r) verifica.push(`<span class="pill ${r.formato_valido ? "ok" : "ko"}">formato ${r.formato_valido ? "valido" : "non valido"}</span>`);
+  if ("campi_corretti" in r) verifica.push(`<span class="pill">campi corretti ${num(100 * r.campi_corretti, 0)}%</span>`);
+  const tentativi = (r.testi || []).length > 1
+    ? `<h3>Tentativi della pipeline (${r.testi.length})</h3>` + r.testi.map((t, i) => `<p class="nota">tentativo ${i + 1}</p><pre>${esc(t)}</pre>`).join("")
+    : "";
+  return `<div class="card cf-col">
+    <div class="testa"><div><h2>${esc(g.configurazione)}</h2>
+      <div class="sotto">${esc(g.modello || "")} · ${esc(g.fonte_nome)}</div></div>
+      <span class="cf-tipo ${g.locale ? "locale" : "cloud"}">${g.locale ? "locale" : "cloud"}</span></div>
+    ${g.risposte.length > 1 ? `<div class="cf-rip">Ripetizione ${g.risposte.map((x, i) =>
+      `<button class="btn ${i === k ? "attivo" : ""}" data-lato="${lato}" data-k="${i}">${x.ripetizione ?? i + 1}</button>`).join("")}</div>` : ""}
+    <div class="meta">${esito(r)} ${verifica.join(" ")}</div>
+    ${r.campi_errati?.length ? `<p class="nota">Campi errati: ${r.campi_errati.map(esc).join(", ")}</p>` : ""}
+    ${r.risposta_estratta ? `<p class="nota">Risposta letta dal programma: <b>${esc(r.risposta_estratta)}</b></p>` : ""}
+    <div class="meta">
+      <span class="pill">durata ${r.durata == null ? "–" : num(r.durata) + " s"}</span>
+      <span class="pill">primo token ${r.ttft == null ? "–" : num(r.ttft) + " s"}</span>
+      <span class="pill">token ${r.token_in ?? "–"} → ${r.token_out ?? "–"}${r.token_stimati ? " (stimati)" : ""}</span>
+      <span class="pill">costo ${r.costo == null ? "–" : num(r.costo, 5) + " " + valuta}</span></div>
+    <h3>Risposta</h3><pre class="risposta">${esc(r.testo)}</pre>
+    ${r.oggetto ? `<h3>Oggetto JSON letto dal programma</h3><pre>${esc(JSON.stringify(r.oggetto, null, 2))}</pre>` : ""}
+    ${tentativi}</div>`;
+}
+
+function disegnaConfronto() {
+  const v = cf.richiesta;
+  $("#cf-richiesta").innerHTML = `<summary><span>${esc(v.id)}</span><span class="pill">${esc(v.categoria)}</span>
+    <span class="anteprima">${esc(v.richiesta || v.compito || "")}</span></summary><div class="corpo">${testoRichiesta(v)}</div>`;
+  if (!cf.gruppi.length) {
+    $("#cf-a").innerHTML = $("#cf-b").innerHTML = "";
+    $("#cf-colonne").innerHTML = '<div class="card vuoto" style="grid-column:1/-1">Nessuna risposta a questa richiesta nei file disponibili.</div>';
+    return;
+  }
+  $("#cf-a").innerHTML = $("#cf-b").innerHTML = cfOpzioni();
+  $("#cf-a").value = cf.a; $("#cf-b").value = cf.b;
+  $("#cf-colonne").innerHTML = cfColonna("a") + cfColonna("b");
+  $$("#cf-colonne [data-lato]").forEach((b) => b.addEventListener("click", () => {
+    cf.rip[b.dataset.lato] = +b.dataset.k; disegnaConfronto();
+  }));
+}
+
+function cfSposta(passo) {
+  const ric = cfRichieste(), i = ric.findIndex((v) => v.id === $("#cf-ric").value) + passo;
+  if (i < 0 || i >= ric.length) return;
+  $("#cf-ric").value = ric[i].id;
+  caricaConfronto();
+}
+$("#cf-serie").addEventListener("change", () => { cfPopolaRichieste(); caricaConfronto(); });
+$("#cf-ric").addEventListener("change", caricaConfronto);
+$("#cf-prec").addEventListener("click", () => cfSposta(-1));
+$("#cf-succ").addEventListener("click", () => cfSposta(1));
+$("#cf-a").addEventListener("change", (e) => { cf.a = e.target.value; cf.rip.a = 0; disegnaConfronto(); });
+$("#cf-b").addEventListener("change", (e) => { cf.b = e.target.value; cf.rip.b = 0; disegnaConfronto(); });
+$("#cf-scambia").addEventListener("click", () => {
+  [cf.a, cf.b] = [cf.b, cf.a]; [cf.rip.a, cf.rip.b] = [cf.rip.b, cf.rip.a]; disegnaConfronto();
+});
+document.addEventListener("keydown", (e) => {
+  if (location.hash !== "#confronto" || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target.closest?.("input, select, textarea, dialog[open]")) return;
+  if (e.key === "ArrowLeft") { e.preventDefault(); cfSposta(-1); }
+  if (e.key === "ArrowRight") { e.preventDefault(); cfSposta(1); }
+});
 
 // ---------------------------------------------------------------- modelli e chiavi
 
@@ -859,6 +982,8 @@ $("#ric-cerca").addEventListener("input", disegnaRichieste);
 (async () => {
   mostra(location.hash.slice(1) || "home");
   st.info = await api("/api/info");
+  cfPopolaRichieste();
+  if (location.hash === "#confronto") caricaConfronto();
   disegnaRichieste();
   disegnaRichiesteEsegui();
   disegnaHomeSerie();

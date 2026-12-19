@@ -17,6 +17,7 @@
       <a href="#home" data-vista="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Panoramica</span></a>
       <a href="#esegui" data-vista="esegui"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><span>Esegui test</span></a>
       <a href="#risultati" data-vista="risultati"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Risultati</span></a>
+      <a href="#confronto" data-vista="confronto"><svg viewBox="0 0 24 24"><path d="M3 4h7v16H3zM14 4h7v16h-7z"/></svg><span>Confronto</span></a>
       <a href="#modelli" data-vista="modelli"><svg viewBox="0 0 24 24"><path d="M15 7a4 4 0 1 1-3.9 4.9L4 19v-3h2v-2h2l1.1-1.1A4 4 0 0 1 15 7z"/></svg><span>Modelli e chiavi</span></a>
       <a href="#tabelle" data-vista="tabelle"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg><span>Tabelle della tesi</span></a>
       <a href="#richieste" data-vista="richieste"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg><span>Richieste</span></a>
@@ -147,6 +148,27 @@
         <div class="card senza-pad elenco"><div id="elenco"></div></div>
         <div class="card dettaglio" id="dettaglio"><div class="vuoto">Seleziona un'esecuzione dall'elenco.</div></div>
       </div>
+    </section>
+
+    <!-- ============================================================ confronto -->
+    <section id="confronto" class="vista" hidden>
+      <header class="testata">
+        <h1>Confronto</h1>
+        <p>Due risposte alla stessa richiesta, una accanto all'altra: per esempio il modello locale e Claude.
+          Con le frecce ← → della tastiera si passa alla richiesta precedente o successiva.</p>
+      </header>
+      <div class="barra-filtri card barra-confronto">
+        <label class="campo">Serie<select id="cf-serie"><option value="1">Prima serie</option><option value="2">Seconda serie</option></select></label>
+        <div class="campo largo"><span>Richiesta</span>
+          <div class="naviga"><button class="btn piccolo" id="cf-prec" title="Richiesta precedente (←)">‹</button>
+            <select id="cf-ric"></select>
+            <button class="btn piccolo" id="cf-succ" title="Richiesta successiva (→)">›</button></div></div>
+        <label class="campo largo">A sinistra<select id="cf-a"></select></label>
+        <button class="btn piccolo" id="cf-scambia" title="Scambia le due colonne">⇄</button>
+        <label class="campo largo">A destra<select id="cf-b"></select></label>
+      </div>
+      <details class="card cf-richiesta" id="cf-richiesta"></details>
+      <div class="cf-colonne" id="cf-colonne"></div>
     </section>
 
     <!-- ============================================================ modelli e chiavi -->

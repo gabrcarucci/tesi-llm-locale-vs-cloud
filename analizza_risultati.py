@@ -72,9 +72,9 @@ def codice_python(testo, funzione):
 
 ESECUTORE = r"""
 import json, sys
-spec = json.load(open(sys.argv[1]))
+spec = json.load(open(sys.argv[1], encoding="utf-8"))
 ns = {}
-exec(open(sys.argv[2]).read(), ns)
+exec(open(sys.argv[2], encoding="utf-8").read(), ns)
 fn = ns[spec["funzione"]]
 def norm(x):
     if isinstance(x, (list, tuple)):
@@ -103,9 +103,9 @@ def test_python(testo, test):
     # si eliminano eventuali esempi d'uso a livello di modulo che stampano o chiedono input
     with tempfile.TemporaryDirectory() as d:
         p = Path(d)
-        (p / "spec.json").write_text(json.dumps(test))
-        (p / "codice.py").write_text(sorgente)
-        (p / "esegui.py").write_text(ESECUTORE)
+        (p / "spec.json").write_text(json.dumps(test), "utf-8")
+        (p / "codice.py").write_text(sorgente, "utf-8")
+        (p / "esegui.py").write_text(ESECUTORE, "utf-8")
         try:
             out = subprocess.run([sys.executable, "-I", str(p / "esegui.py"), str(p / "spec.json"),
                                   str(p / "codice.py")], capture_output=True, text=True, timeout=10, cwd=d)

@@ -451,7 +451,12 @@ def main():
 
     cfg = json.loads(Path(a.config).read_text(encoding="utf-8"))
     richieste = json.loads((QUI / a.richieste).read_text(encoding="utf-8"))["richieste"]
-    file_ris = QUI / cfg["file_risultati"]
+    esegui(cfg, richieste, QUI / cfg["file_risultati"], a.solo, a.id, a.ripetizioni)
+
+
+def esegui(cfg, richieste, file_ris, solo=None, ids=None, ripetizioni=None):
+    """Ciclo principale, separato da main() per poterlo richiamare da main.py."""
+    file_ris = Path(file_ris)
     fatti = set()
     if file_ris.exists():
         for riga in file_ris.read_text(encoding="utf-8").splitlines():
@@ -460,13 +465,13 @@ def main():
                 fatti.add((e["configurazione"], e["id"], e["ripetizione"]))
 
     for conf in cfg["configurazioni"]:
-        if a.solo and conf["nome"] not in a.solo:
+        if solo and conf["nome"] not in solo:
             continue
         scfg = cfg["servizi"][conf["servizio"]]
         servizio = crea_servizio(scfg)
-        rip = a.ripetizioni or scfg.get("ripetizioni", cfg["ripetizioni"])
+        rip = ripetizioni or scfg.get("ripetizioni", cfg["ripetizioni"])
         for v in richieste:
-            if a.id and v["id"] not in a.id:
+            if ids and v["id"] not in ids:
                 continue
             if conf["modalita"] == "pipeline" and v["categoria"] not in ("classificazione", "estrazione"):
                 continue

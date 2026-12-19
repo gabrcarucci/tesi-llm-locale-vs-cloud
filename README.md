@@ -18,14 +18,41 @@ Corrispondenza con la tesi: richieste in Appendice A, programma in Appendice B, 
 
 Serve Python 3.10 o successivo.
 
+**Linux (Ubuntu/Debian)**: il comando è `python3` e serve il pacchetto `venv`:
+
 ```bash
+sudo apt install -y python3-full python3-venv    # una volta sola
 git clone https://github.com/gabrcarucci/tesi-llm-locale-vs-cloud.git
 cd tesi-llm-locale-vs-cloud
-python -m venv .venv
-source .venv/bin/activate          # su Windows: .venv\Scripts\activate
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 python main.py
 ```
+
+**macOS** (Python da [python.org](https://www.python.org/downloads/) oppure `brew install python`):
+
+```bash
+git clone https://github.com/gabrcarucci/tesi-llm-locale-vs-cloud.git
+cd tesi-llm-locale-vs-cloud
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python main.py
+```
+
+**Windows** (PowerShell):
+
+```powershell
+git clone https://github.com/gabrcarucci/tesi-llm-locale-vs-cloud.git
+cd tesi-llm-locale-vs-cloud
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python main.py
+```
+
+Dopo `activate`, dentro l'ambiente virtuale, `python` funziona su tutti i sistemi. Le volte successive basta rientrare nella cartella e rifare `source .venv/bin/activate`.
 
 `python main.py` senza argomenti apre un menu:
 
@@ -49,8 +76,16 @@ Oltre alla riga di comando c'è una pagina web per consultare i risultati e lanc
 1. **Installare le dipendenze** (una volta sola, dalla cartella del repository):
 
    ```bash
+   # Linux e macOS
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
+
+   ```powershell
+   # Windows (PowerShell)
    python -m venv .venv
-   source .venv/bin/activate          # su Windows: .venv\Scripts\activate
+   .venv\Scripts\activate
    pip install -r requirements.txt
    ```
 
@@ -67,7 +102,8 @@ Oltre alla riga di comando c'è una pagina web per consultare i risultati e lanc
 3. **(Facoltativo) Impostare la chiave Anthropic**, solo se si vogliono interrogare davvero le API invece di rileggere le risposte salvate. Va impostata nello stesso terminale, prima di avviare il server:
 
    ```bash
-   export ANTHROPIC_API_KEY=...           # su Windows (PowerShell): $env:ANTHROPIC_API_KEY="..."
+   export ANTHROPIC_API_KEY=...           # Linux e macOS
+   $env:ANTHROPIC_API_KEY="..."           # Windows (PowerShell)
    ```
 
 4. **Avviare il server:**

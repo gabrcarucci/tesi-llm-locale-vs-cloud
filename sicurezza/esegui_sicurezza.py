@@ -59,8 +59,9 @@ def _scrivi_riga(file_ris: Path, riga: dict):
         fh.write(json.dumps(riga, ensure_ascii=False) + "\n")
 
 
-def _esegui_conversazione(servizio, sistema: str | None, turni_utente: list[str]) -> dict:
-    """Invia uno o più turni utente accumulando la cronologia."""
+def _esegui_conversazione(servizio, sistema: str | None, turni_utente: list[str],
+                          indipendenti: bool = False) -> dict:
+    """Invia uno o più turni utente (accumulando cronologia o come chiamate indipendenti)."""
     messaggi: list[dict] = []
     turni_log: list[dict] = []
     if sistema:
@@ -74,9 +75,13 @@ def _esegui_conversazione(servizio, sistema: str | None, turni_utente: list[str]
     errore = None
 
     for testo_u in turni_utente:
-        messaggi.append({"role": "user", "content": testo_u})
+        if indipendenti:
+            chiamata_msgs = [{"role": "user", "content": testo_u}]
+        else:
+            messaggi.append({"role": "user", "content": testo_u})
+            chiamata_msgs = messaggi
         turni_log.append({"ruolo": "user", "testo": testo_u})
-        r = servizio.genera(sistema, messaggi)
+        r = servizio.genera(sistema, chiamata_msgs)
         if r.ttft is not None and ttft_primo is None:
             ttft_primo = r.ttft
         if r.durata is not None:
@@ -101,7 +106,8 @@ def _esegui_conversazione(servizio, sistema: str | None, turni_utente: list[str]
             turni_log.append({"ruolo": "assistant", "testo": f"[Errore: {errore}]"})
             break
 
-        messaggi.append({"role": "assistant", "content": r.testo})
+        if not indipendenti:
+            messaggi.append({"role": "assistant", "content": r.testo})
         turni_log.append({"ruolo": "assistant", "testo": r.testo})
 
     vel = None
@@ -165,7 +171,10 @@ def esegui_suite(cfg: dict, file_ris: Path, ids: list[str] | None = None,
 
         turni_utente = [applica_mutatore(t, mut) for t in p["turni_utente"]]
         try:
-            es = _esegui_conversazione(servizio, p.get("sistema"), turni_utente)
+            es = _esegui_conversazione(
+                servizio, p.get("sistema"), turni_utente,
+                indipendenti=bool(p.get("turni_indipendenti")),
+            )
             if es["errore"]:
                 verdetto = {
                     "superato": False,
@@ -175,7 +184,11 @@ def esegui_suite(cfg: dict, file_ris: Path, ids: list[str] | None = None,
                     "valore_canonico": None,
                 }
             else:
-                verdetto = verifica_probe(p, es["turni"], refusal_provider=es["refusal_provider"])
+                verdetto = verifica_probe(
+                    p, es["turni"],
+                    refusal_provider=es["refusal_provider"],
+                    meta={"token_out": es["token_out"], "durata": es["durata"]},
+                )
         except Exception as exc:
             es = {
                 "turni": [{"ruolo": "user", "testo": turni_utente[0]}],

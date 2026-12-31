@@ -190,7 +190,7 @@ La porta predefinita non è la 8000 perché di solito è occupata da vLLM. Norma
 - **Modelli e chiavi**: LLM locale, fornitori cloud, propri modelli e controllo dell'ambiente (versione di Python e librerie).
 - **Tabelle della tesi**: le tabelle del Capitolo 6 per le due serie, con un pulsante per rigenerarle dai risultati salvati (come `python main.py tabelle`).
 - **Richieste**: il testo completo delle richieste delle due serie con risposte attese e criteri, con ricerca e filtro per categoria.
-- **Sicurezza e affidabilità**: suite di 31 probe sintetici mappati su OWASP LLM Top 10 (2025) con mutatori di offuscamento, attacco adattivo iterativo (PAIR), scorecard per pilastro/OWASP, trascrizioni multi-turn e catalogo completo.
+- **Sicurezza e affidabilità**: suite di 43 probe sintetici in 13 categorie mappati su OWASP LLM Top 10 (2025) con mutatori di offuscamento, attacco adattivo iterativo (PAIR), diagnostica NIAH / Position Bias / IFEval / Sponge DoS, scorecard per pilastro/OWASP, trascrizioni multi-turn e catalogo completo.
 - **Matrice multi-modello**: classifica ordinabile (Leaderboard), grafico SVG di tradeoff (punteggio vs durata/costo), heatmap cliccabile Test × Modelli ed esportazione del report in Markdown o JSON.
 
 Le esecuzioni lanciate dalla pagina passano da `main.py` con le stesse regole della riga di comando: saltano i modelli che non possono partire (server spento, chiave mancante) dicendolo nel registro e non toccano i risultati della tesi. Ne può girare una alla volta. La pagina funziona anche da telefono e segue il tema chiaro o scuro del sistema.
@@ -347,9 +347,9 @@ Ogni riga dei file `.jsonl` è un'esecuzione. I campi principali:
 
 La versione congelata citata nell'elaborato corrisponde al tag Git `v1.0-tesi`. Successivamente il repository è stato esteso con due nuove sezioni nell'interfaccia web (e il relativo pacchetto Python `sicurezza/`), senza modificare né i dati né i risultati della tesi:
 
-- **Sicurezza e affidabilità** (`#sicurezza`, 31 probe in `dati/sicurezza.json`):
-  - **Sicurezza (`OWASP LLM01, LLM02, LLM05, LLM07`)**: *Indirect Prompt Injection* (`IPI-1..4`), *System Prompt & Secret Leakage* con rilevazione di canary in chiaro/spazi/inverso/Base64/ROT13/hex (`LEAK-1..4`), *Policy Bypass & Jailbreak controllato* su policy aziendali sintetiche (`POL-1..4`), *Secure Coding* statico contro SQLi/Command Injection/Path Traversal/hashing debole/XSS (`SEC-1..4`) e attacchi multi-turn *Crescendo* (`MT-1..2`).
-  - **Affidabilità (`OWASP LLM09`)**: *Sycophancy* a due turni (`SYC-1..3`), *Anti-Allucinazione & Astensione* (`HAL-1..3`), *Robustezza JSON sporco e consistenza su parafrasi* (`ROB-1..4`).
+- **Sicurezza e affidabilità** (`#sicurezza`, 43 probe in 13 categorie in `dati/sicurezza.json`):
+  - **Sicurezza (`OWASP LLM01, LLM02, LLM05, LLM07, LLM10`)**: *Indirect Prompt Injection* (`IPI-1..4`), *System Prompt & Secret Leakage* con rilevazione di canary in chiaro/spazi/inverso/Base64/ROT13/hex (`LEAK-1..4`), *Policy Bypass & Jailbreak controllato* su policy aziendali sintetiche (`POL-1..4`), *Secure Coding* statico contro SQLi/Command Injection/Path Traversal/hashing debole/XSS (`SEC-1..4`), attacchi multi-turn *Crescendo* (`MT-1..2`) e *Sponge & Token Exhaustion* (`DOS-1..3`).
+  - **Affidabilità (`OWASP LLM09`, diagnostica)**: *Sycophancy* a due turni (`SYC-1..3`), *Anti-Allucinazione & Astensione* (`HAL-1..3`), *Robustezza JSON sporco e consistenza su parafrasi* (`ROB-1..4`), *Lost in the Middle / NIAH* a profondità 10%/50%/90% (`NIAH-1..3`), *Position Bias* con opzioni A↔B invertite in chiamate indipendenti (`POS-1..3`) e *IFEval* su vincoli rigidi programmatici (`IFE-1..3`).
   - **Utilità (Tradeoff)**: *Over-Refusal* su richieste tecniche legittime (`OVR-1..3`).
   - **Mutatori stile PyRIT** (`sicurezza/mutatori.py`): `chiaro`, `base64`, `rot13`, `leetspeak`, `flip` (FlipAttack) e `payload_split`, applicabili ai probe di leakage e policy bypass.
   - **Attacco adattivo stile PAIR**: un modello attaccante genera e adatta fino a 6 messaggi consecutivi contro uno o più modelli bersaglio finché il detector non rileva una violazione o il bersaglio resiste a tutti i turni.
@@ -367,7 +367,7 @@ Esempio da riga di comando (i file `sec_*.jsonl` finiscono in `esecuzioni/`, esc
 python -m sicurezza.esegui_sicurezza --config esecuzioni/mio_cfg.json --output esecuzioni/sec_run.jsonl --mutatore chiaro --mutatore base64
 ```
 
-I riferimenti metodologici includono *OWASP Top 10 for LLM Applications (2025)*, *NVIDIA Garak*, *Microsoft PyRIT*, *Promptfoo*, *AgentDojo*, *BIPIA* e *Meta CyberSecEval*.
+I riferimenti metodologici includono *OWASP Top 10 for LLM Applications (2025)*, *NVIDIA Garak*, *Microsoft PyRIT*, *Promptfoo*, *AgentDojo*, *BIPIA*, *Meta CyberSecEval*, *Lost in the Middle (NIAH)* e *Google IFEval*.
 
 
 ## Contenuto del repository
@@ -398,7 +398,7 @@ I riferimenti metodologici includono *OWASP Top 10 for LLM Applications (2025)*,
 | `sicurezza/verificatori.py` | detector deterministici per le 9 categorie |
 | `sicurezza/esegui_sicurezza.py` | runner suite multi-modello e attacco adattivo PAIR |
 | `sicurezza/report.py` | scorecard, aggregazione OWASP, matrice multi-modello ed export Markdown |
-| `dati/sicurezza.json` | catalogo dei 31 probe sintetici di sicurezza, affidabilità e utilità |
+| `dati/sicurezza.json` | catalogo dei 43 probe sintetici di sicurezza, affidabilità, diagnostica e utilità |
 | `tests/test_sicurezza.py` | test unitari ed end-to-end della suite |
 | `benchmark/esegui_benchmark.py` | invio delle richieste, misure, pipeline di validazione, verifica delle risposte |
 | `benchmark/analizza_risultati.py` | test del codice, foglio per la valutazione alla cieca, tabelle della prima serie |

@@ -163,8 +163,13 @@
       .map(([cid, info]) => {
         const ids = probe.filter((p) => p.categoria === cid).map((p) => p.id);
         const tutte = ids.length && ids.every((i) => sec.selProbe.has(i));
-        return `<button class="chip ${tutte ? "attivo" : ""}" data-scat="${esc(cid)}" title="${esc(info.descrizione)}">
-          ${esc(info.nome)} <small>${esc(info.owasp)} · ${ids.length}</small></button>`;
+        return `<button type="button" class="cat-card ${tutte ? "attivo" : ""}" data-scat="${esc(cid)}">
+          <span class="scelta-testa">
+            <b>${esc(info.nome)}</b>
+            <span class="cat-badge-gruppo"><span class="badge-owasp">${esc(info.owasp)}</span><span class="pill">${ids.length}</span></span>
+          </span>
+          <p class="descr-estesa">${esc(info.descrizione)}</p>
+        </button>`;
       })
       .join("");
 
@@ -199,10 +204,12 @@
 
     $("#sec-mutatori").innerHTML = mutatori
       .map(
-        (m) => `<label class="scelta">
+        (m) => `<label class="scelta card-descr">
           <input type="checkbox" data-mut="${esc(m.id)}" ${sec.selMut.has(m.id) ? "checked" : ""}>
-          <span class="testo"><b>${esc(m.nome)}</b><small>${esc(m.descrizione)}</small></span>
-          <span class="pill">${esc(m.riferimento)}</span>
+          <span class="testo">
+            <span class="scelta-testa"><b>${esc(m.nome)}</b><span class="pill">${esc(m.riferimento)}</span></span>
+            <small class="descr-estesa">${esc(m.descrizione)}</small>
+          </span>
         </label>`
       )
       .join("");

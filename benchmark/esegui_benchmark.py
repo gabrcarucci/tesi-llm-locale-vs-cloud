@@ -5,8 +5,8 @@ misura tempi e consumi, verifica le risposte e registra ogni esecuzione in un fi
 JSONL. L'esecuzione puo' essere interrotta e ripresa: le combinazioni gia' presenti
 nel file dei risultati vengono saltate.
 
-Uso:  python esegui_benchmark.py [--solo "Locale diretto"] [--ripetizioni N]
-      python esegui_benchmark.py --config config_difficili.json --richieste richieste_difficili.json
+Uso:  python -m benchmark.esegui_benchmark [--solo "Locale diretto"] [--ripetizioni N]
+      python -m benchmark.esegui_benchmark --config config_difficili.json --richieste richieste_difficili.json
 """
 from __future__ import annotations
 
@@ -21,9 +21,9 @@ import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import ambiente  # carica .env (indirizzi e chiavi API)
+from servizi import ambiente  # carica .env (indirizzi e chiavi API)
+from servizi.percorsi import CONFIG, DATI, RISULTATI
 
-QUI = Path(__file__).resolve().parent
 
 SISTEMA_PIPELINE = (
     "Sei un componente di un sistema software. Ricevi un compito e un testo e "
@@ -171,7 +171,7 @@ class ServizioReplay:
 
     def __init__(self, cfg):
         self.cfg = cfg
-        self.risposte = json.loads((QUI / cfg["file"]).read_text(encoding="utf-8"))
+        self.risposte = json.loads((DATI / cfg["file"]).read_text(encoding="utf-8"))
         self.chiave = None
 
     def _conta(self, testo):
@@ -482,18 +482,24 @@ def costo(cfg, r: Risposta):
     return (r.token_in * cfg["prezzo_ingresso"] + r.token_out * cfg["prezzo_uscita"]) / 1e6
 
 
+def trova(cartella, nome):
+    """Il file nella cartella indicata, oppure il percorso cosi' com'e' stato scritto."""
+    p = cartella / nome
+    return p if p.exists() else Path(nome)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default=str(QUI / "config.json"))
+    ap.add_argument("--config", default="config.json", help="file in config/ (o un percorso)")
     ap.add_argument("--solo", action="append", help="esegui solo queste configurazioni")
     ap.add_argument("--ripetizioni", type=int)
     ap.add_argument("--id", action="append", help="esegui solo queste richieste")
-    ap.add_argument("--richieste", default="richieste.json", help="file delle richieste")
+    ap.add_argument("--richieste", default="richieste.json", help="file in dati/ (o un percorso)")
     a = ap.parse_args()
 
-    cfg = ambiente.applica_server(json.loads(Path(a.config).read_text(encoding="utf-8")))
-    richieste = json.loads((QUI / a.richieste).read_text(encoding="utf-8"))["richieste"]
-    esegui(cfg, richieste, QUI / cfg["file_risultati"], a.solo, a.id, a.ripetizioni)
+    cfg = ambiente.applica_server(json.loads(trova(CONFIG, a.config).read_text(encoding="utf-8")))
+    richieste = json.loads(trova(DATI, a.richieste).read_text(encoding="utf-8"))["richieste"]
+    esegui(cfg, richieste, RISULTATI / cfg["file_risultati"], a.solo, a.id, a.ripetizioni)
 
 
 def esegui(cfg, richieste, file_ris, solo=None, ids=None, ripetizioni=None):

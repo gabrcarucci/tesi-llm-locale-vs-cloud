@@ -25,16 +25,14 @@ import urllib.request
 from collections import defaultdict
 from pathlib import Path
 
-import ambiente  # carica .env
-
-QUI = Path(__file__).resolve().parent
-CARTELLA_ESECUZIONI = QUI / "esecuzioni"
+from servizi import ambiente  # carica .env
+from servizi.percorsi import CONFIG, DATI, ESECUZIONI, RADICE, RISULTATI
 
 SERIE = {
-    "1": {"config": "config.json", "richieste": "richieste.json", "analisi": "analizza_risultati.py",
+    "1": {"config": "config.json", "richieste": "richieste.json", "analisi": "benchmark.analizza_risultati",
           "tabelle": "tabelle.md"},
     "2": {"config": "config_difficili.json", "richieste": "richieste_difficili.json",
-          "analisi": "analizza_difficili.py", "tabelle": "tabelle_difficili.md"},
+          "analisi": "benchmark.analizza_difficili", "tabelle": "tabelle_difficili.md"},
 }
 
 # una richiesta per ciascuna categoria a verifica automatica
@@ -43,7 +41,7 @@ RICHIESTE_DEMO = ["CON-1", "RGN-1", "CLA-1", "EST-1"]
 
 def carica_config(serie, server=None, cloud_api=False, percorso=None):
     """Legge la configurazione; il server locale viene da --server, poi da .env, poi dal file."""
-    cfg = json.loads(Path(percorso or QUI / SERIE[serie]["config"]).read_text("utf-8"))
+    cfg = json.loads(Path(percorso or CONFIG / SERIE[serie]["config"]).read_text("utf-8"))
     ambiente.applica_server(cfg, server)
     if cloud_api:
         for c in cfg["configurazioni"]:
@@ -121,7 +119,7 @@ def prepara(cfg, cloud_api):
 def percorso_breve(p):
     """Percorso relativo alla cartella del programma, se ci sta dentro."""
     p = Path(p).resolve()
-    return p.relative_to(QUI) if p.is_relative_to(QUI) else p
+    return p.relative_to(RADICE) if p.is_relative_to(RADICE) else p
 
 
 def riepilogo(file_ris):
@@ -175,15 +173,15 @@ def cmd_tabelle(a):
     for serie in ("1", "2"):
         s = SERIE[serie]
         print(f"Serie {serie}: {s['analisi']} ...", flush=True)
-        esito = subprocess.run([sys.executable, str(QUI / s["analisi"])], cwd=QUI, stdout=subprocess.DEVNULL)
+        esito = subprocess.run([sys.executable, "-m", s["analisi"]], cwd=RADICE, stdout=subprocess.DEVNULL)
         if esito.returncode != 0:
             sys.exit(f"{s['analisi']} terminato con errore")
-        print(f"  scritto {s['tabelle']}")
+        print(f"  scritto {percorso_breve(RISULTATI / s['tabelle'])}")
 
 
 def lancia(serie, cfg, file_ris, solo=None, ids=None, ripetizioni=None):
-    from esegui_benchmark import esegui
-    richieste = json.loads((QUI / SERIE[serie]["richieste"]).read_text("utf-8"))["richieste"]
+    from benchmark.esegui_benchmark import esegui
+    richieste = json.loads((DATI / SERIE[serie]["richieste"]).read_text("utf-8"))["richieste"]
     if ids:
         sconosciute = set(ids) - {v["id"] for v in richieste}
         if sconosciute:
@@ -196,7 +194,7 @@ def lancia(serie, cfg, file_ris, solo=None, ids=None, ripetizioni=None):
 
 def cmd_demo(a):
     cfg = prepara(carica_config("1", a.server, a.cloud_api), a.cloud_api)
-    file_ris = CARTELLA_ESECUZIONI / "demo.jsonl"
+    file_ris = ESECUZIONI / "demo.jsonl"
     if file_ris.exists():
         file_ris.unlink()  # la demo riparte sempre da zero
     lancia("1", cfg, file_ris, ids=a.id or RICHIESTE_DEMO, ripetizioni=1)
@@ -207,7 +205,7 @@ def cmd_esegui(a):
     if a.output:
         file_ris = Path(a.output).resolve()
     else:
-        file_ris = CARTELLA_ESECUZIONI / f"serie{a.serie}_{dt.datetime.now():%Y%m%d_%H%M}.jsonl"
+        file_ris = ESECUZIONI / f"serie{a.serie}_{dt.datetime.now():%Y%m%d_%H%M}.jsonl"
     lancia(a.serie, cfg, file_ris, a.solo, a.id, a.ripetizioni)
 
 

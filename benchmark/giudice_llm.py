@@ -5,7 +5,7 @@ modello locale un punteggio da 1 a 5 per ciascuna risposta, secondo la griglia
 GRIGLIA. I punteggi vengono aggiunti a valutazioni.csv (codice, valutatore,
 punteggio, motivazione); analizza_risultati.py ne calcola le medie.
 
-Uso:  python giudice_llm.py
+Uso:  python -m benchmark.giudice_llm
 """
 from __future__ import annotations
 
@@ -13,13 +13,12 @@ import csv
 import json
 import os
 import re
-from pathlib import Path
 
 from openai import OpenAI
 
-import ambiente  # carica .env (LLM_LOCALE_URL)
+from servizi import ambiente  # carica .env (LLM_LOCALE_URL)
+from servizi.percorsi import CONFIG, RISULTATI
 
-QUI = Path(__file__).resolve().parent
 
 GRIGLIA = """Assegna un punteggio intero da 1 a 5:
 5 = risposta pienamente corretta e completa, che rispetta tutti i vincoli della richiesta;
@@ -44,12 +43,12 @@ def prompt(r):
 
 
 def main():
-    cfg = ambiente.applica_server(json.loads((QUI / "config.json").read_text("utf-8")))["servizi"]["locale"]
+    cfg = ambiente.applica_server(json.loads((CONFIG / "config.json").read_text("utf-8")))["servizi"]["locale"]
     client = OpenAI(base_url=cfg["base_url"], api_key=os.environ.get("LLM_LOCALE_API_KEY") or cfg["api_key"],
                     timeout=120)
     nome = "Qwen3.6-35B-A3B (locale)"
-    righe = list(csv.DictReader((QUI / "valutazione_cieca.csv").open(encoding="utf-8")))
-    out = QUI / "valutazioni.csv"
+    righe = list(csv.DictReader((RISULTATI / "valutazione_cieca.csv").open(encoding="utf-8")))
+    out = RISULTATI / "valutazioni.csv"
     nuovo = not out.exists()
     fatti = set()
     if not nuovo:

@@ -94,7 +94,7 @@ Il file viene letto da `main.py`, dall'interfaccia web e dagli script. Una varia
 
 ## Interfaccia web
 
-Oltre alla riga di comando c'è una pagina web per consultare i risultati, collegare altri modelli e lanciare i test dal browser. Backend e pagina partono insieme: `server.py` è un'applicazione FastAPI che espone le API e serve anche i file della cartella `web/` (HTML, CSS e JavaScript senza librerie esterne). Non c'è un frontend da compilare né un secondo server da avviare.
+Oltre alla riga di comando c'è una pagina web per consultare i risultati, collegare altri modelli e lanciare i test dal browser. Backend e pagina partono insieme: `server.py` avvia un'applicazione FastAPI (`web/server.py`) che espone le API e serve anche i file della cartella `web/static/` (HTML, CSS e JavaScript senza librerie esterne). Non c'è un frontend da compilare né un secondo server da avviare.
 
 ### Avvio passo per passo
 
@@ -157,7 +157,7 @@ Alcuni fornitori rifiutano parametri che altri accettano (per esempio certi mode
 
 - Le chiavi e gli indirizzi dei server stanno in `.env`, i modelli aggiunti in `impostazioni.json`. Entrambi sono nella cartella del repository, leggibili solo dal proprio utente ed esclusi da git. La pagina non mostra mai le chiavi per intero (solo le ultime quattro cifre).
 - Le esecuzioni lanciate dalla pagina **non vengono salvate**. Risultati e configurazione usata stanno in una cartella temporanea del sistema, si consultano in *Risultati* nel gruppo "Questa sessione (non salvate)" e vengono cancellati quando si ferma il server (`Ctrl+C`). La configurazione non contiene chiavi: il processo di test le riceve come variabili d'ambiente.
-- I file della tesi (`risultati.jsonl`, `risultati_difficili.jsonl`) non vengono mai toccati e restano sempre consultabili.
+- I file della tesi (`risultati/risultati.jsonl`, `risultati/risultati_difficili.jsonl`) non vengono mai toccati e restano sempre consultabili.
 - Per conservare un'esecuzione si usa la riga di comando (`python main.py esegui`), che scrive in `esecuzioni/` (esclusa da git). Anche quei file compaiono in *Risultati*, nel gruppo "Salvate da riga di comando".
 
 ### Opzioni del server
@@ -196,7 +196,7 @@ Le esecuzioni lanciate dalla pagina passano da `main.py` con le stesse regole de
 
 ## Cosa serve per cosa
 
-Non serve nessuna chiave API per riprodurre i risultati della tesi. Le risposte di Claude Opus 5.5 sono state raccolte una volta tramite Claude Code, senza usare le API (paragrafo 6.2), e salvate in `risposte_cloud.json` e `risposte_cloud_difficili.json`: il programma le rilegge (modalità *replay*) e le controlla con le stesse verifiche usate per il modello locale.
+Non serve nessuna chiave API per riprodurre i risultati della tesi. Le risposte di Claude Opus 5.5 sono state raccolte una volta tramite Claude Code, senza usare le API (paragrafo 6.2), e salvate in `dati/risposte_cloud.json` e `dati/risposte_cloud_difficili.json`: il programma le rilegge (modalità *replay*) e le controlla con le stesse verifiche usate per il modello locale.
 
 | Operazione | Server locale (vLLM) | Chiave Anthropic |
 |---|---|---|
@@ -218,7 +218,7 @@ Dice se ci sono le librerie, se il server locale risponde (e con quali modelli),
 
 ### `python main.py tabelle`
 
-Rilegge i risultati salvati (`risultati.jsonl` e `risultati_difficili.jsonl`), riesegue i test automatici sul codice scritto dai modelli e riscrive `tabelle.md` (prima serie, Tabelle 6.4–6.7) e `tabelle_difficili.md` (seconda serie). Le tabelle che escono sono identiche a quelle della tesi: è il modo più veloce per controllare che i numeri del Capitolo 6 vengano davvero da questi dati.
+Rilegge i risultati salvati (`risultati/risultati.jsonl` e `risultati/risultati_difficili.jsonl`), riesegue i test automatici sul codice scritto dai modelli e riscrive `risultati/tabelle.md` (prima serie, Tabelle 6.4–6.7) e `risultati/tabelle_difficili.md` (seconda serie). Le tabelle che escono sono identiche a quelle della tesi: è il modo più veloce per controllare che i numeri del Capitolo 6 vengano davvero da questi dati.
 
 ### `python main.py demo`
 
@@ -273,9 +273,9 @@ Per la prima serie la durata dipende quasi tutta dal modello locale: 24 richiest
 
 ## Le due serie di richieste
 
-**Prima serie** (`richieste.json`, 24 richieste): quattro per ciascuna delle categorie conoscenza, ragionamento, classificazione, estrazione di dati, riassunto e codice. Sono compiti del tipo che si incontra in un'applicazione aziendale. Configurazioni: Locale diretto, Locale pipeline, Cloud diretto, Cloud pipeline.
+**Prima serie** (`dati/richieste.json`, 24 richieste): quattro per ciascuna delle categorie conoscenza, ragionamento, classificazione, estrazione di dati, riassunto e codice. Sono compiti del tipo che si incontra in un'applicazione aziendale. Configurazioni: Locale diretto, Locale pipeline, Cloud diretto, Cloud pipeline.
 
-**Seconda serie** (`richieste_difficili.json`, 20 richieste): stesse categorie tranne il riassunto, ma più difficili, per esempio fatti poco noti, calcoli su date e importi dentro un'estrazione, codice con più casi limite. Alle quattro configurazioni si aggiungono Locale diretto con ragionamento e Locale pipeline con ragionamento, cioè lo stesso modello con la fase di ragionamento attiva.
+**Seconda serie** (`dati/richieste_difficili.json`, 20 richieste): stesse categorie tranne il riassunto, ma più difficili, per esempio fatti poco noti, calcoli su date e importi dentro un'estrazione, codice con più casi limite. Alle quattro configurazioni si aggiungono Locale diretto con ragionamento e Locale pipeline con ragionamento, cioè lo stesso modello con la fase di ragionamento attiva.
 
 Tutti i nomi di persone e aziende nelle richieste sono di fantasia.
 
@@ -287,8 +287,8 @@ La pipeline si applica solo a classificazione ed estrazione, le due categorie in
 - **Conoscenza e ragionamento**: al modello si chiede di chiudere con «Risposta: …»; il programma prende quell'ultima riga e la confronta con la risposta attesa (per i numeri confronta il valore, per i testi ignora maiuscole, spazi e punteggiatura).
 - **Classificazione**: la risposta è giusta se contiene una e una sola delle etichette ammesse ed è quella attesa. Il formato è "valido" solo se la risposta è esattamente l'etichetta, senza altro testo.
 - **Estrazione**: ogni campo dell'oggetto JSON viene confrontato con il valore atteso (date, importi, interi, booleani, testi). Si registrano sia la risposta corretta per intero sia la quota di campi giusti. Il formato è valido solo se la risposta è un JSON pulito che rispetta lo schema, senza blocchi di codice o testo intorno.
-- **Codice**: il codice prodotto viene estratto ed eseguito su casi di prova (Python) oppure su un piccolo database SQLite di prova (SQL). Lo fa `analizza_risultati.py`, non lo script di esecuzione.
-- **Riassunti e codice** hanno anche un punteggio da 1 a 5, assegnato alla cieca da due modelli usati come giudici: il modello locale (`giudice_llm.py`) e Claude Opus 5.5. Il foglio `valutazione_cieca.csv` ha le risposte in ordine casuale e senza indicare da quale configurazione vengono; la corrispondenza sta in `chiave_valutazione.json`. I punteggi sono in `valutazioni.csv`. Il limite di questa scelta è discusso nel paragrafo 6.9.
+- **Codice**: il codice prodotto viene estratto ed eseguito su casi di prova (Python) oppure su un piccolo database SQLite di prova (SQL). Lo fa `benchmark/analizza_risultati.py`, non lo script di esecuzione.
+- **Riassunti e codice** hanno anche un punteggio da 1 a 5, assegnato alla cieca da due modelli usati come giudici: il modello locale (`benchmark/giudice_llm.py`) e Claude Opus 5.5. Il foglio `risultati/valutazione_cieca.csv` ha le risposte in ordine casuale e senza indicare da quale configurazione vengono; la corrispondenza sta in `risultati/chiave_valutazione.json`. I punteggi sono in `risultati/valutazioni.csv`. Il limite di questa scelta è discusso nel paragrafo 6.9.
 
 
 ## Tempi e costi
@@ -304,7 +304,7 @@ Per lo stesso motivo il replay non ha tempi di risposta del cloud: nelle tabelle
 
 ## File di configurazione
 
-`config.json` (prima serie) e `config_difficili.json` (seconda) hanno due parti.
+`config/config.json` (prima serie) e `config/config_difficili.json` (seconda) hanno due parti.
 
 `servizi` descrive come raggiungere ogni modello:
 
@@ -343,27 +343,41 @@ Ogni riga dei file `.jsonl` è un'esecuzione. I campi principali:
 
 ## Contenuto del repository
 
+```
+├── main.py            punto di avvio: menu e comandi descritti sopra
+├── server.py          avvia l'interfaccia web
+├── requirements.txt
+├── .env.example       modello del file .env con indirizzi e chiavi
+├── web/               interfaccia web
+├── servizi/           moduli comuni
+├── benchmark/         esecuzione delle prove e analisi
+├── config/            servizi e configurazioni delle due serie
+├── dati/              richieste e risposte cloud salvate
+└── risultati/         risultati, tabelle e valutazioni usati nella tesi
+```
+
 | File | Cosa contiene |
 |---|---|
-| `main.py` | punto di avvio: menu e comandi descritti sopra |
-| `server.py`, `web/` | interfaccia web (FastAPI e una pagina HTML senza dipendenze esterne) |
-| `impostazioni.py` | fornitori, chiavi e modelli aggiunti dall'interfaccia web |
-| `ambiente.py`, `.env.example` | lettura e scrittura del file `.env` con indirizzi e chiavi; modello del file |
-| `esegui_benchmark.py` | invio delle richieste, misure, pipeline di validazione, verifica delle risposte |
-| `analizza_risultati.py` | test del codice, foglio per la valutazione alla cieca, tabelle della prima serie |
-| `analizza_difficili.py` | tabelle e dettaglio degli errori della seconda serie |
-| `giudice_llm.py` | valutazione alla cieca con il modello locale come giudice |
-| `richieste.json`, `richieste_difficili.json` | le richieste con le risposte attese |
-| `config.json`, `config_difficili.json` | servizi e configurazioni delle due serie |
-| `risposte_cloud.json`, `risposte_cloud_difficili.json` | risposte di Claude Opus 5.5 usate nel replay |
-| `risultati.jsonl`, `risultati_difficili.jsonl` | risultati usati nella tesi |
-| `tabelle.md`, `tabelle_difficili.md` | tabelle generate dai risultati |
-| `valutazione_cieca.csv`, `chiave_valutazione.json`, `valutazioni.csv` | valutazione alla cieca di riassunti e codice |
-| `log_locale.txt` | registro dell'esecuzione locale della prima serie |
+| `web/server.py` | API FastAPI usate dalla pagina |
+| `web/static/` | la pagina: HTML, CSS e JavaScript senza dipendenze esterne |
+| `servizi/ambiente.py` | lettura e scrittura del file `.env` |
+| `servizi/impostazioni.py` | fornitori, chiavi e modelli aggiunti dall'interfaccia web |
+| `servizi/percorsi.py` | le cartelle del repository, definite in un solo posto |
+| `benchmark/esegui_benchmark.py` | invio delle richieste, misure, pipeline di validazione, verifica delle risposte |
+| `benchmark/analizza_risultati.py` | test del codice, foglio per la valutazione alla cieca, tabelle della prima serie |
+| `benchmark/analizza_difficili.py` | tabelle e dettaglio degli errori della seconda serie |
+| `benchmark/giudice_llm.py` | valutazione alla cieca con il modello locale come giudice |
+| `config/config.json`, `config/config_difficili.json` | servizi e configurazioni delle due serie |
+| `dati/richieste.json`, `dati/richieste_difficili.json` | le richieste con le risposte attese |
+| `dati/risposte_cloud.json`, `dati/risposte_cloud_difficili.json` | risposte di Claude Opus 5.5 usate nel replay |
+| `risultati/risultati.jsonl`, `risultati/risultati_difficili.jsonl` | risultati usati nella tesi |
+| `risultati/tabelle.md`, `risultati/tabelle_difficili.md` | tabelle generate dai risultati |
+| `risultati/valutazione_cieca.csv`, `risultati/chiave_valutazione.json`, `risultati/valutazioni.csv` | valutazione alla cieca di riassunti e codice |
+| `risultati/log_locale.txt` | registro dell'esecuzione locale della prima serie |
 
-Gli script si possono lanciare anche singolarmente, come nella tesi (`python esegui_benchmark.py --help`). Attenzione però: lanciati così scrivono nei file dei risultati della tesi. `main.py` invece usa sempre la cartella `esecuzioni/`.
+Gli script si possono lanciare anche singolarmente, dalla cartella principale (`python -m benchmark.esegui_benchmark --help`). Attenzione però: lanciati così scrivono nei file dei risultati della tesi. `main.py` invece usa sempre la cartella `esecuzioni/`.
 
-`giudice_llm.py` non è nel menu perché aggiunge punteggi a `valutazioni.csv` e quindi cambierebbe i dati della tesi. Serve solo se si vuole aggiungere un altro valutatore.
+`benchmark/giudice_llm.py` non è nel menu perché aggiunge punteggi a `risultati/valutazioni.csv` e quindi cambierebbe i dati della tesi. Serve solo se si vuole aggiungere un altro valutatore.
 
 
 ## Note

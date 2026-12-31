@@ -9,7 +9,7 @@ Passi:
      le medie per configurazione;
   4. scrive tabelle.md con le Tabelle 6.4-6.7 e alcuni dati di dettaglio.
 
-Uso:  python analizza_risultati.py
+Uso:  python -m benchmark.analizza_risultati
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ import tempfile
 from collections import defaultdict
 from pathlib import Path
 
-QUI = Path(__file__).resolve().parent
+from servizi.percorsi import CONFIG, DATI, RISULTATI
 ORDINE = ["Locale diretto", "Locale pipeline", "Cloud diretto", "Cloud pipeline"]
 CATEGORIE = ["conoscenza", "ragionamento", "classificazione", "estrazione", "riassunto", "codice"]
 
@@ -161,9 +161,9 @@ def test_codice(v, testo):
 
 # --------------------------------------------------------------------------- main
 def main():
-    richieste = {v["id"]: v for v in json.loads((QUI / "richieste.json").read_text("utf-8"))["richieste"]}
-    cfg = json.loads((QUI / "config.json").read_text("utf-8"))
-    righe = [json.loads(r) for r in (QUI / cfg["file_risultati"]).read_text("utf-8").splitlines() if r.strip()]
+    richieste = {v["id"]: v for v in json.loads((DATI / "richieste.json").read_text("utf-8"))["richieste"]}
+    cfg = json.loads((CONFIG / "config.json").read_text("utf-8"))
+    righe = [json.loads(r) for r in (RISULTATI / cfg["file_risultati"]).read_text("utf-8").splitlines() if r.strip()]
     righe = [r for r in righe if r["esito"] == "ok"]
     per_conf = defaultdict(list)
     for r in righe:
@@ -195,15 +195,15 @@ def main():
             "risposta": r["testo"], "punteggio": "",
         })
     foglio.sort(key=lambda x: x["codice"])
-    with (QUI / "valutazione_cieca.csv").open("w", newline="", encoding="utf-8") as fh:
+    with (RISULTATI / "valutazione_cieca.csv").open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(foglio[0].keys()) if foglio else ["codice"])
         w.writeheader()
         w.writerows(foglio)
-    (QUI / "chiave_valutazione.json").write_text(json.dumps(chiave, ensure_ascii=False, indent=1), "utf-8")
+    (RISULTATI / "chiave_valutazione.json").write_text(json.dumps(chiave, ensure_ascii=False, indent=1), "utf-8")
 
     # 3. punteggi della valutazione (media tra valutatori per ciascuna risposta)
     punteggi, valutatori = {}, set()
-    pv = QUI / "valutazioni.csv"
+    pv = RISULTATI / "valutazioni.csv"
     if pv.exists():
         acc = defaultdict(list)
         with pv.open(encoding="utf-8") as fh:
@@ -368,7 +368,7 @@ def main():
         if c in costi and costi[c]:
             out.append(f"- {c}: costo per richiesta a pieno utilizzo = {f(costi[c], 6)} €")
 
-    (QUI / "tabelle.md").write_text("\n".join(out) + "\n", "utf-8")
+    (RISULTATI / "tabelle.md").write_text("\n".join(out) + "\n", "utf-8")
     print("\n".join(out))
 
 

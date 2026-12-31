@@ -12,9 +12,10 @@ import os
 import re
 from pathlib import Path
 
-QUI = Path(__file__).resolve().parent
-FILE = QUI / ".env"
-ESEMPIO = QUI / ".env.example"
+from servizi.percorsi import RADICE
+
+FILE = RADICE / ".env"
+ESEMPIO = RADICE / ".env.example"
 
 RIGA = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$")
 

@@ -4,7 +4,7 @@ Legge risultati_difficili.jsonl, esegue i test automatici sul codice e scrive
 tabelle_difficili.md con la qualita' per categoria e configurazione e il dettaglio
 delle risposte errate.
 
-Uso:  python analizza_difficili.py
+Uso:  python -m benchmark.analizza_difficili
 """
 from __future__ import annotations
 
@@ -12,11 +12,10 @@ import json
 import re
 import sqlite3
 from collections import defaultdict
-from pathlib import Path
 
-from analizza_risultati import ORDINE as ORDINE_BASE, blocchi_codice, f, media, mediana, pct, test_python
+from benchmark.analizza_risultati import ORDINE as ORDINE_BASE, blocchi_codice, f, media, mediana, pct, test_python
+from servizi.percorsi import DATI, RISULTATI
 
-QUI = Path(__file__).resolve().parent
 ORDINE = ORDINE_BASE[:2] + ["Locale diretto con ragionamento", "Locale pipeline con ragionamento"] + ORDINE_BASE[2:]
 CATEGORIE = ["conoscenza", "ragionamento", "classificazione", "estrazione", "codice"]
 
@@ -41,8 +40,8 @@ def test_sql(testo, test):
 
 
 def main():
-    richieste = {v["id"]: v for v in json.loads((QUI / "richieste_difficili.json").read_text("utf-8"))["richieste"]}
-    righe = [json.loads(r) for r in (QUI / "risultati_difficili.jsonl").read_text("utf-8").splitlines() if r.strip()]
+    richieste = {v["id"]: v for v in json.loads((DATI / "richieste_difficili.json").read_text("utf-8"))["richieste"]}
+    righe = [json.loads(r) for r in (RISULTATI / "risultati_difficili.jsonl").read_text("utf-8").splitlines() if r.strip()]
     righe = [r for r in righe if r["esito"] == "ok"]
     for r in righe:
         if r["categoria"] == "codice":
@@ -106,7 +105,7 @@ def main():
     for r in righe:
         if r.get("formato_valido") is False:
             out.append(f"- {r['id']} {r['configurazione']} #{r['ripetizione']}: {r['testo'][:70]!r}")
-    (QUI / "tabelle_difficili.md").write_text("\n".join(out) + "\n", "utf-8")
+    (RISULTATI / "tabelle_difficili.md").write_text("\n".join(out) + "\n", "utf-8")
     print("\n".join(out))
 
 

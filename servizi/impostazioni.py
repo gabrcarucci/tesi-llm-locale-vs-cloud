@@ -11,12 +11,11 @@ import json
 import os
 import re
 import secrets
-from pathlib import Path
 
-import ambiente
+from servizi import ambiente
+from servizi.percorsi import RADICE
 
-QUI = Path(__file__).resolve().parent
-FILE = QUI / "impostazioni.json"
+FILE = RADICE / "impostazioni.json"
 
 # url_modificabile: l'indirizzo si sceglie dall'interfaccia (server locali o compatibili)
 FORNITORI = {

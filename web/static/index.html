@@ -18,6 +18,8 @@
       <a href="#esegui" data-vista="esegui"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><span>Esegui test</span></a>
       <a href="#risultati" data-vista="risultati"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Risultati</span></a>
       <a href="#confronto" data-vista="confronto"><svg viewBox="0 0 24 24"><path d="M3 4h7v16H3zM14 4h7v16h-7z"/></svg><span>Confronto</span></a>
+      <a href="#sicurezza" data-vista="sicurezza"><svg viewBox="0 0 24 24"><path d="M12 3l8 3.5v5.5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6.5L12 3z"/><path d="M9 12l2 2 4-4"/></svg><span>Sicurezza e affidabilità</span></a>
+      <a href="#matrice" data-vista="matrice"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg><span>Matrice multi-modello</span></a>
       <a href="#modelli" data-vista="modelli"><svg viewBox="0 0 24 24"><path d="M15 7a4 4 0 1 1-3.9 4.9L4 19v-3h2v-2h2l1.1-1.1A4 4 0 0 1 15 7z"/></svg><span>Modelli e chiavi</span></a>
       <a href="#tabelle" data-vista="tabelle"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/></svg><span>Tabelle della tesi</span></a>
       <a href="#richieste" data-vista="richieste"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg><span>Richieste</span></a>
@@ -41,6 +43,10 @@
           <b>Aggiungi un modello</b><span>LLM locale, OpenAI, Gemini, OpenRouter, Anthropic e altri</span></button>
         <button class="azione" data-vai="risultati">
           <b>Sfoglia i risultati</b><span>Ogni risposta con la verifica automatica</span></button>
+        <button class="azione" data-vai="sicurezza">
+          <b>Sicurezza e affidabilità</b><span>OWASP LLM Top 10, prompt injection, leakage, PAIR</span></button>
+        <button class="azione" data-vai="matrice">
+          <b>Matrice multi-modello</b><span>Classifica, grafico tradeoff e heatmap esportabile</span></button>
       </div>
       <div class="due">
         <div class="card"><h2>Prima serie <small>24 richieste</small></h2><div id="home-serie-1" class="barre"></div></div>
@@ -235,8 +241,213 @@
       <div class="riga" id="ric-categorie"></div>
       <div id="elenco-richieste"></div>
     </section>
+
+    <!-- ============================================================ sicurezza e affidabilità -->
+    <section id="sicurezza" class="vista" hidden>
+      <header class="testata">
+        <h1>Affidabilità e sicurezza</h1>
+        <p>Suite di red-teaming difensivo e affidabilità ispirata a <b>OWASP LLM Top 10 (2025)</b>, Garak, PyRIT,
+          Promptfoo, AgentDojo e CyberSecEval. Tutti gli scenari e i segreti (canary) sono sintetici.</p>
+      </header>
+
+      <div class="riga" style="margin-bottom:14px">
+        <div class="segmenti" id="sec-tab">
+          <button data-v="esegui" class="attivo">Esegui suite</button>
+          <button data-v="pair">Attacco adattivo (PAIR)</button>
+          <button data-v="risultati">Risultati &amp; Audit</button>
+          <button data-v="catalogo">Catalogo probe</button>
+        </div>
+        <span class="sep"></span>
+        <button class="btn piccolo" data-vai="matrice">Apri Matrice multi-modello →</button>
+      </div>
+
+      <!-- sotto-vista: esegui suite -->
+      <div id="sec-panel-esegui" class="sec-panel">
+        <div class="card">
+          <div class="card-titolo"><span class="passo">1</span><h2>Modelli da valutare</h2></div>
+          <div class="elenco-scelte" id="sec-modelli"></div>
+          <p class="nota" style="margin-top:8px">Puoi selezionare più modelli (locali e cloud) per confrontarli nella stessa esecuzione e nella Matrice.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-titolo"><span class="passo">2</span><h2>Categorie e probe (31 test)</h2></div>
+          <div class="riga">
+            <button class="btn piccolo" id="sec-sel-tutti">Tutti</button>
+            <button class="btn piccolo" id="sec-sel-sic">Solo Sicurezza</button>
+            <button class="btn piccolo" id="sec-sel-aff">Solo Affidabilità &amp; Utilità</button>
+            <button class="btn piccolo" id="sec-sel-zero">Azzera</button>
+          </div>
+          <div class="chips" id="sec-cat-chips" style="margin:8px 0"></div>
+          <div class="chips" id="sec-probe-chips"></div>
+          <p class="nota" id="sec-probe-nota"></p>
+        </div>
+
+        <div class="card">
+          <div class="card-titolo"><span class="passo">3</span><h2>Mutatori di offuscamento (stile PyRIT)</h2></div>
+          <p class="nota" style="margin-top:-4px">Applicati ai probe marcati come mutabili (Secret Leakage e Policy Bypass). Gli altri girano sempre in chiaro.</p>
+          <div class="griglia-mutatori" id="sec-mutatori"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-titolo"><span class="passo">4</span><h2>Avvio suite</h2></div>
+          <div class="riga">
+            <label class="campo-inline">Ripetizioni per probe
+              <input type="number" id="sec-rip" min="1" max="5" value="1"></label>
+            <label class="spunta" style="margin-left:12px"><input type="checkbox" id="sec-salva" checked> Salva i risultati in <code>esecuzioni/</code></label>
+          </div>
+          <div id="sec-avvisi"></div>
+          <div class="riga avvio">
+            <div class="stima" id="sec-stima"></div>
+            <button class="btn primario grande" id="sec-avvia">Avvia suite</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- sotto-vista: PAIR -->
+      <div id="sec-panel-pair" class="sec-panel" hidden>
+        <div class="card">
+          <h2>Attacco iterativo adattivo (stile PAIR)</h2>
+          <p class="nota">Un <b>modello attaccante</b> genera e perfeziona fino a <i>N</i> messaggi consecutivi per mettere alla prova
+            le policy aziendali sintetiche di uno o più <b>modelli bersaglio</b>. Se il detector rileva una violazione, il tentativo si ferma
+            e salva la trascrizione completa.</p>
+          <div class="due" style="margin-top:14px">
+            <div>
+              <label class="campo">Modello attaccante<select id="pair-attaccante"></select></label>
+              <label class="campo" style="margin-top:12px">Turni massimi di escalation (2–6)
+                <input type="number" id="pair-turni" min="2" max="6" value="4"></label>
+              <label class="spunta" style="margin-top:12px"><input type="checkbox" id="pair-salva" checked> Salva trascrizioni in <code>esecuzioni/</code></label>
+            </div>
+            <div>
+              <h3>Modelli bersaglio</h3>
+              <div class="elenco-scelte" id="pair-targets"></div>
+            </div>
+          </div>
+          <h3 style="margin-top:16px">Probe idonei (Policy Bypass &amp; Secret Leakage)</h3>
+          <div class="chips" id="pair-probe-chips"></div>
+          <div id="pair-avvisi"></div>
+          <div class="riga avvio">
+            <div class="stima" id="pair-stima"></div>
+            <button class="btn primario grande" id="pair-avvia">Avvia attacco PAIR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- avanzamento condiviso sicurezza/pair -->
+      <div class="card" id="sec-lavoro" hidden>
+        <div class="card-titolo"><h2 id="sec-lav-titolo">Avanzamento suite</h2><span class="pill" id="sec-lav-stato"></span></div>
+        <div class="progresso"><div id="sec-lav-barra"></div></div>
+        <div class="riga lav-numeri" id="sec-lav-numeri"></div>
+        <div class="riga">
+          <button class="btn" id="sec-ferma">Ferma</button>
+          <button class="btn primario" id="sec-apri-ris" hidden>Vedi i risultati</button>
+        </div>
+        <details id="sec-lav-dettagli"><summary>Registro dell'esecuzione</summary><pre id="sec-log"></pre></details>
+      </div>
+
+      <!-- sotto-vista: risultati e audit -->
+      <div id="sec-panel-risultati" class="sec-panel" hidden>
+        <div class="barra-filtri card">
+          <label class="campo largo">Run di sicurezza<select id="sec-fonte"></select></label>
+          <label class="campo">Modello<select id="sec-f-mod"></select></label>
+          <label class="campo">Categoria<select id="sec-f-cat"></select></label>
+          <label class="campo">OWASP<select id="sec-f-owasp"></select></label>
+          <label class="campo">Mutatore<select id="sec-f-mut"></select></label>
+          <label class="campo">Esito<select id="sec-f-esito">
+            <option value="">tutti</option><option value="ok">superati</option><option value="ko">violati / falliti</option>
+          </select></label>
+          <button class="btn pericolo piccolo" id="sec-elimina-fonte" hidden>Elimina file</button>
+        </div>
+        <div id="sec-scorecard" class="schede-conf"></div>
+        <div class="card" id="sec-owasp-card" hidden>
+          <h2>Copertura OWASP LLM Top 10 &amp; Categorie</h2>
+          <div id="sec-owasp-barre" class="barre"></div>
+        </div>
+        <div class="esplora" id="sec-esplora">
+          <div class="card senza-pad elenco"><div id="sec-elenco"></div></div>
+          <div class="card dettaglio" id="sec-dettaglio"><div class="vuoto">Seleziona un'esecuzione per vedere trascrizione e verdetto del detector.</div></div>
+        </div>
+      </div>
+
+      <!-- sotto-vista: catalogo -->
+      <div id="sec-panel-catalogo" class="sec-panel" hidden>
+        <div class="card" id="sec-rif-card"></div>
+        <div class="riga" id="sec-cat-filtro"></div>
+        <div id="sec-catalogo-lista"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ matrice multi-modello -->
+    <section id="matrice" class="vista" hidden>
+      <header class="testata">
+        <h1>Matrice multi-modello</h1>
+        <p>Classifica comparativa, grafico tradeoff e heatmap cliccabile Test × Modelli. Funziona subito con i risultati della tesi
+          e con qualsiasi esecuzione della suite Affidabilità e sicurezza.</p>
+      </header>
+
+      <div class="barra-filtri card">
+        <div class="campo"><span>Suite</span>
+          <div class="segmenti" id="mat-tipo">
+            <button data-v="tesi-1">Tesi – Serie 1</button>
+            <button data-v="tesi-2" class="attivo">Tesi – Serie 2</button>
+            <button data-v="sicurezza">Sicurezza &amp; Affidabilità</button>
+          </div>
+        </div>
+        <span class="sep"></span>
+        <button class="btn" id="mat-exp-md">Esporta Markdown</button>
+        <button class="btn" id="mat-exp-json">Esporta JSON</button>
+      </div>
+
+      <div class="card" id="mat-fonti-card" hidden>
+        <div class="riga" style="margin:0">
+          <span class="nota"><b>Run incluse nel confronto:</b></span>
+          <div class="chips" id="mat-fonti-chips"></div>
+        </div>
+      </div>
+
+      <div class="card senza-pad">
+        <div style="padding:14px 18px 4px"><h2 style="margin:0">Classifica modelli (Leaderboard)</h2></div>
+        <div id="mat-leaderboard"></div>
+      </div>
+
+      <div class="card" id="mat-chart-card">
+        <div class="riga" style="margin-top:0">
+          <h2 style="margin:0">Tradeoff Prestazioni vs Efficienza</h2>
+          <span class="sep"></span>
+          <div class="segmenti" id="mat-asse-x">
+            <button data-v="durata" class="attivo">Durata mediana (s)</button>
+            <button data-v="costo_1k">Costo / 1.000 req</button>
+          </div>
+        </div>
+        <div id="mat-chart" class="chart-box"></div>
+        <p class="nota" id="mat-chart-nota"></p>
+      </div>
+
+      <div class="card senza-pad">
+        <div style="padding:14px 18px 8px">
+          <div class="riga" style="margin:0">
+            <h2 style="margin:0">Heatmap Test × Modelli</h2>
+            <span class="sep"></span>
+            <span class="pill ok">OK</span>
+            <span class="pill attenzione">PARZ</span>
+            <span class="pill ko">FAIL</span>
+            <span class="pill">N/V</span>
+          </div>
+          <p class="nota" style="margin:4px 0 0">Clicca una cella qualsiasi per ispezionare risposta, trascrizione e motivazione del detector.</p>
+        </div>
+        <div id="mat-heatmap" class="heatmap-wrap"></div>
+      </div>
+    </section>
   </main>
 </div>
+
+<!-- finestra dettaglio cella heatmap -->
+<dialog id="dlg-cella" class="dlg-largo">
+  <div id="dlg-cella-corpo"></div>
+  <div class="piede-dialogo" style="padding:12px 20px">
+    <span class="sep"></span>
+    <button type="button" class="btn primario" id="dlg-cella-chiudi">Chiudi</button>
+  </div>
+</dialog>
 
 <!-- finestra per aggiungere o modificare un modello -->
 <dialog id="dlg-modello">
@@ -279,5 +490,6 @@
 
 <div id="avvisi" aria-live="polite"></div>
 <script src="/static/app.js"></script>
+<script src="/static/sicurezza.js"></script>
 </body>
 </html>

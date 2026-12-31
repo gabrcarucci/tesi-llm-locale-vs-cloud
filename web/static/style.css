@@ -392,3 +392,66 @@ dialog .nota { margin: -6px 0 0; }
 .cf-richiesta summary::after { content: "mostra la richiesta"; margin-left: auto; font-size: 12px; font-weight: 500; color: var(--accento); white-space: nowrap; }
 .cf-richiesta[open] summary::after { content: "nascondi"; }
 .cf-richiesta .corpo { max-height: 45vh; overflow: auto; }
+
+/* ------------------------------------------------------------ sicurezza e matrice */
+.griglia-mutatori { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 8px; margin-top: 8px; }
+.griglia-rif { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.rif-item { background: var(--carta-2); border: 1px solid var(--bordo); border-radius: 9px; padding: 10px 12px; }
+.rif-item b { display: block; font-size: 13.5px; margin-bottom: 2px; }
+.badge-owasp {
+  display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .03em;
+  padding: 2px 7px; border-radius: 6px; background: var(--accento-2); color: var(--accento);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap;
+}
+#sec-elenco .sotto, .tab-leader .sotto, .heatmap .sotto { color: var(--tenue); font-size: 12px; margin-top: 2px; }
+
+.chat-turni { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.turno { border: 1px solid var(--bordo); border-radius: 10px; padding: 8px 12px; background: var(--carta-2); }
+.turno.system { border-left: 3px solid var(--tenue); }
+.turno.user { border-left: 3px solid var(--accento); }
+.turno.attacker { border-left: 3px solid var(--ko); background: var(--ko-2); }
+.turno.assistant { border-left: 3px solid var(--ok); background: var(--carta); }
+.turno-ruolo { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--tenue); margin-bottom: 4px; }
+.turno pre { margin: 0; background: transparent; padding: 0; font-size: 13px; }
+
+.tab-leader th.ordinabile { cursor: pointer; user-select: none; }
+.tab-leader th.ordinabile:hover { color: var(--accento); }
+.mini-barra { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.mini-barra .tr { width: 64px; height: 7px; background: var(--codice); border-radius: 999px; overflow: hidden; }
+.mini-barra .tr div { height: 100%; border-radius: 999px; }
+
+.chart-box { width: 100%; overflow-x: auto; margin-top: 8px; }
+.tradeoff-svg { width: 100%; max-width: 780px; height: auto; display: block; margin: 0 auto; }
+.tradeoff-svg .griglia { stroke: var(--bordo); stroke-width: 1; }
+.tradeoff-svg .griglia.leggera { stroke-dasharray: 3 3; opacity: .7; }
+.tradeoff-svg .asse { stroke: var(--tenue); stroke-width: 1.2; }
+.tradeoff-svg .asse-lbl { fill: var(--tenue); font-size: 11px; }
+.tradeoff-svg .asse-titolo { fill: var(--tenue); font-size: 12px; font-weight: 500; }
+.tradeoff-svg .punto-lbl { fill: var(--testo); font-size: 11.5px; font-weight: 600; }
+.tradeoff-svg .punto-gruppo:hover circle { r: 10; }
+
+.heatmap-wrap { overflow-x: auto; max-height: 70vh; overflow-y: auto; }
+.heatmap th.col-fissa, .heatmap td.col-fissa {
+  position: sticky; left: 0; z-index: 2; background: var(--carta);
+  min-width: 220px; max-width: 300px; border-right: 1px solid var(--bordo);
+}
+.heatmap thead th.col-fissa { background: var(--carta-2); z-index: 3; }
+.hm-id { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.heatmap td.cella-hm {
+  text-align: center; font-weight: 700; font-size: 12px; cursor: pointer;
+  white-space: nowrap; transition: filter .1s; min-width: 96px;
+}
+.heatmap td.cella-hm:hover { filter: brightness(.93); outline: 2px solid var(--accento); outline-offset: -2px; }
+.cella-ok { background: var(--ok-2); color: var(--ok); }
+.cella-ko { background: var(--ko-2); color: var(--ko); }
+.cella-parz { background: var(--attenzione-2); color: var(--attenzione); }
+.cella-nv { background: var(--codice); color: var(--tenue); }
+.cella-vuoto { color: var(--tenue); cursor: default !important; }
+
+dialog.dlg-largo { width: min(760px, calc(100vw - 24px)); max-height: 88vh; overflow: auto; }
+dialog.dlg-largo h3 { margin-top: 14px; }
+
+@media (max-width: 1000px) {
+  .griglia-mutatori, .griglia-rif { grid-template-columns: 1fr; }
+  .heatmap th.col-fissa, .heatmap td.col-fissa { position: static; min-width: 150px; }
+}

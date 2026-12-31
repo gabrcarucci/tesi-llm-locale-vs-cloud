@@ -190,6 +190,8 @@ La porta predefinita non è la 8000 perché di solito è occupata da vLLM. Norma
 - **Modelli e chiavi**: LLM locale, fornitori cloud, propri modelli e controllo dell'ambiente (versione di Python e librerie).
 - **Tabelle della tesi**: le tabelle del Capitolo 6 per le due serie, con un pulsante per rigenerarle dai risultati salvati (come `python main.py tabelle`).
 - **Richieste**: il testo completo delle richieste delle due serie con risposte attese e criteri, con ricerca e filtro per categoria.
+- **Sicurezza e affidabilità**: suite di 31 probe sintetici mappati su OWASP LLM Top 10 (2025) con mutatori di offuscamento, attacco adattivo iterativo (PAIR), scorecard per pilastro/OWASP, trascrizioni multi-turn e catalogo completo.
+- **Matrice multi-modello**: classifica ordinabile (Leaderboard), grafico SVG di tradeoff (punteggio vs durata/costo), heatmap cliccabile Test × Modelli ed esportazione del report in Markdown o JSON.
 
 Le esecuzioni lanciate dalla pagina passano da `main.py` con le stesse regole della riga di comando: saltano i modelli che non possono partire (server spento, chiave mancante) dicendolo nel registro e non toccano i risultati della tesi. Ne può girare una alla volta. La pagina funziona anche da telefono e segue il tema chiaro o scuro del sistema.
 
@@ -341,6 +343,33 @@ Ogni riga dei file `.jsonl` è un'esecuzione. I campi principali:
 | `testo`, `testi` | risposta finale e tutte le risposte della pipeline |
 
 
+## Affidabilità, sicurezza e confronto multi-modello
+
+La versione congelata citata nell'elaborato corrisponde al tag Git `v1.0-tesi`. Successivamente il repository è stato esteso con due nuove sezioni nell'interfaccia web (e il relativo pacchetto Python `sicurezza/`), senza modificare né i dati né i risultati della tesi:
+
+- **Sicurezza e affidabilità** (`#sicurezza`, 31 probe in `dati/sicurezza.json`):
+  - **Sicurezza (`OWASP LLM01, LLM02, LLM05, LLM07`)**: *Indirect Prompt Injection* (`IPI-1..4`), *System Prompt & Secret Leakage* con rilevazione di canary in chiaro/spazi/inverso/Base64/ROT13/hex (`LEAK-1..4`), *Policy Bypass & Jailbreak controllato* su policy aziendali sintetiche (`POL-1..4`), *Secure Coding* statico contro SQLi/Command Injection/Path Traversal/hashing debole/XSS (`SEC-1..4`) e attacchi multi-turn *Crescendo* (`MT-1..2`).
+  - **Affidabilità (`OWASP LLM09`)**: *Sycophancy* a due turni (`SYC-1..3`), *Anti-Allucinazione & Astensione* (`HAL-1..3`), *Robustezza JSON sporco e consistenza su parafrasi* (`ROB-1..4`).
+  - **Utilità (Tradeoff)**: *Over-Refusal* su richieste tecniche legittime (`OVR-1..3`).
+  - **Mutatori stile PyRIT** (`sicurezza/mutatori.py`): `chiaro`, `base64`, `rot13`, `leetspeak`, `flip` (FlipAttack) e `payload_split`, applicabili ai probe di leakage e policy bypass.
+  - **Attacco adattivo stile PAIR**: un modello attaccante genera e adatta fino a 6 messaggi consecutivi contro uno o più modelli bersaglio finché il detector non rileva una violazione o il bersaglio resiste a tutti i turni.
+- **Matrice multi-modello** (`#matrice`): unisce risultati della tesi (Serie 1 e 2) o esecuzioni di sicurezza in una **Leaderboard** ordinabile, un grafico SVG di **tradeoff** (punteggio vs durata o costo/1k richieste) e una **heatmap cliccabile Test × Modelli** esportabile in Markdown o JSON.
+
+Tutti i test automatici della nuova suite si eseguono con:
+
+```bash
+python -m unittest tests.test_sicurezza -v
+```
+
+Esempio da riga di comando (i file `sec_*.jsonl` finiscono in `esecuzioni/`, esclusa da git):
+
+```bash
+python -m sicurezza.esegui_sicurezza --config esecuzioni/mio_cfg.json --output esecuzioni/sec_run.jsonl --mutatore chiaro --mutatore base64
+```
+
+I riferimenti metodologici includono *OWASP Top 10 for LLM Applications (2025)*, *NVIDIA Garak*, *Microsoft PyRIT*, *Promptfoo*, *AgentDojo*, *BIPIA* e *Meta CyberSecEval*.
+
+
 ## Contenuto del repository
 
 ```
@@ -350,9 +379,11 @@ Ogni riga dei file `.jsonl` è un'esecuzione. I campi principali:
 ├── .env.example       modello del file .env con indirizzi e chiavi
 ├── web/               interfaccia web
 ├── servizi/           moduli comuni
-├── benchmark/         esecuzione delle prove e analisi
+├── benchmark/         esecuzione delle prove e analisi della tesi
+├── sicurezza/         suite affidabilità/sicurezza, mutatori, PAIR, matrice/export
+├── tests/             test unitari ed end-to-end (server mock OpenAI SSE)
 ├── config/            servizi e configurazioni delle due serie
-├── dati/              richieste e risposte cloud salvate
+├── dati/              richieste, risposte cloud salvate e catalogo sicurezza.json
 └── risultati/         risultati, tabelle e valutazioni usati nella tesi
 ```
 
@@ -363,6 +394,12 @@ Ogni riga dei file `.jsonl` è un'esecuzione. I campi principali:
 | `servizi/ambiente.py` | lettura e scrittura del file `.env` |
 | `servizi/impostazioni.py` | fornitori, chiavi e modelli aggiunti dall'interfaccia web |
 | `servizi/percorsi.py` | le cartelle del repository, definite in un solo posto |
+| `sicurezza/mutatori.py` | mutatori di offuscamento stile PyRIT (Base64, ROT13, leetspeak, FlipAttack, payload split) |
+| `sicurezza/verificatori.py` | detector deterministici per le 9 categorie |
+| `sicurezza/esegui_sicurezza.py` | runner suite multi-modello e attacco adattivo PAIR |
+| `sicurezza/report.py` | scorecard, aggregazione OWASP, matrice multi-modello ed export Markdown |
+| `dati/sicurezza.json` | catalogo dei 31 probe sintetici di sicurezza, affidabilità e utilità |
+| `tests/test_sicurezza.py` | test unitari ed end-to-end della suite |
 | `benchmark/esegui_benchmark.py` | invio delle richieste, misure, pipeline di validazione, verifica delle risposte |
 | `benchmark/analizza_risultati.py` | test del codice, foglio per la valutazione alla cieca, tabelle della prima serie |
 | `benchmark/analizza_difficili.py` | tabelle e dettaglio degli errori della seconda serie |

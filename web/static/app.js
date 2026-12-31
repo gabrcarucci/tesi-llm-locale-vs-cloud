@@ -86,6 +86,8 @@ function mostra(vista) {
   $$("#menu a").forEach((a) => a.classList.toggle("attivo", a.dataset.vista === vista));
   window.scrollTo(0, 0);
   if (vista === "confronto" && st.info) caricaConfronto();
+  if (vista === "sicurezza") window.onVistaSicurezza?.();
+  if (vista === "matrice") window.onVistaMatrice?.();
 }
 window.addEventListener("hashchange", () => mostra(location.hash.slice(1)));
 
@@ -625,6 +627,7 @@ async function caricaFornitori() {
   disegnaMieiModelli();
   disegnaLato();
   if (st.info) disegnaModelliEsegui();
+  window.aggiornaModelliSicurezza?.();
 }
 
 function disegnaLocale() {
@@ -979,6 +982,8 @@ $("#ric-cerca").addEventListener("input", disegnaRichieste);
 
 // ---------------------------------------------------------------- avvio
 
+window.BancoUI = { $, $$, api, esc, num, durata, avviso, st, mostra, testoRichiesta, caricaFornitori };
+
 (async () => {
   mostra(location.hash.slice(1) || "home");
   st.info = await api("/api/info");
@@ -992,4 +997,5 @@ $("#ric-cerca").addEventListener("input", disegnaRichieste);
   await caricaFornitori();   // disegna anche LLM locale e modelli di Esegui test
   disegnaAmbiente();
   seguiLavoro();
+  await window.initSicurezza?.();
 })();
